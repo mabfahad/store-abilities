@@ -122,7 +122,9 @@ final class SalesSummary extends AbstractAbility {
 		$compare = ! isset( $input['compare'] ) || (bool) $input['compare'];
 		$top     = isset( $input['top'] ) ? max( 0, min( 20, (int) $input['top'] ) ) : 5;
 
-		$cache_key = 'sa_sales_' . md5( wp_json_encode( array( $period->from_sql(), $period->to_sql(), $compare, $top ) ) );
+		// WooCommerce bumps the orders version whenever an order changes, which retires old entries.
+		$version   = class_exists( '\WC_Cache_Helper' ) ? \WC_Cache_Helper::get_transient_version( 'orders' ) : '';
+		$cache_key = 'sa_sales_' . md5( wp_json_encode( array( $period->from_sql(), $period->to_sql(), $compare, $top, $version ) ) );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached;
