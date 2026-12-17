@@ -7,12 +7,14 @@ import { __ } from '@wordpress/i18n';
 
 import Abilities from './screens/Abilities';
 import Activity from './screens/Activity';
+import Approvals from './screens/Approvals';
 import Overview from './screens/Overview';
+import Settings from './screens/Settings';
 
 const config = window.storeAbilities || {};
 
 export default function App() {
-	const [ pending ] = useState( config.pending || 0 );
+	const [ pending, setPending ] = useState( config.pending || 0 );
 	const [ , setPaused ] = useState( !! config.paused );
 
 	const tabs = [
@@ -50,8 +52,12 @@ export default function App() {
 							return <Abilities />;
 						case 'activity':
 							return <Activity abilities={ config.abilities || [] } />;
+						case 'approvals':
+							return <Approvals onCountChange={ setPending } />;
+						case 'settings':
+							return <Settings />;
 						default:
-							return <p>{ __( 'Coming soon.', 'store-abilities' ) }</p>;
+							return null;
 					}
 				} }
 			</TabPanel>

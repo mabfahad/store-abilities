@@ -250,3 +250,82 @@
 		white-space: pre-wrap;
 	}
 }
+
+.sa-approvals,
+.sa-settings {
+	display: grid;
+	gap: 16px;
+
+	.components-notice {
+		margin: 0;
+	}
+}
+
+.sa-request {
+	.components-card__header {
+		align-items: center;
+		display: flex;
+		justify-content: space-between;
+	}
+
+	&__actions {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+
+		.components-base-control {
+			flex: 1;
+			max-width: 320px;
+		}
+	}
+}
+
+.sa-request-table {
+	margin-bottom: 12px;
+
+	td:first-child {
+		width: 160px;
+	}
+}
+
+.sa-guardrails {
+	margin: 0 0 12px;
+
+	li {
+		margin: 4px 0;
+
+		&::before {
+			border-radius: 50%;
+			content: "";
+			display: inline-block;
+			height: 8px;
+			margin-right: 8px;
+			width: 8px;
+		}
+
+		&.is-ok::before {
+			background: #00a32a;
+		}
+
+		&.is-fail::before {
+			background: #d63638;
+		}
+	}
+}
+
+.sa-reason {
+	background: #f6f7f7;
+	border-left: 3px solid #c3c4c7;
+	margin: 0 0 12px;
+	padding: 8px 12px;
+}
+
+.sa-grid {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.sa-settings .components-card__body > * + * {
+	margin-top: 16px;
+}

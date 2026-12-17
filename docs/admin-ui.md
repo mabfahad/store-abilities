@@ -28,3 +28,26 @@ Every managed ability, ours and WooCommerce's, with search and Source / Type fil
 Every call, including denials, errors and approval holds. Filter by period (1 h, 24 h, 7 days,
 30 days), status and ability; pages of 50. **Export CSV** downloads up to 1,000 rows for the
 current filters. Click a row to see its full redacted input, result, client and duration.
+
+## Approvals
+
+Write requests wait here. Each card shows who asked and when, when it expires, the fields that
+will be written, every guardrail check (green or red) and the agent's reason.
+
+- **Approve & publish** (coupons) or **Approve & run** (held WooCommerce writes) carries the
+  request out. An optional note is saved with the decision.
+- **Edit draft** opens the draft coupon in the editor, to adjust it before approving.
+- **Reject** closes the request and moves its draft to the trash.
+
+Filter by pending (default), approved, rejected, expired or all. The tab badge and the menu badge
+show the pending count.
+
+## Settings
+
+- **Redaction level**: strict, partial (default) or off. A warning is shown for off.
+- **Keep the activity log for**: 1–365 days (default 30).
+- **Requests expire after**: 1–168 hours (default 24).
+- **Coupon guardrails**: maximum percentage, maximum fixed amount, latest expiry, maximum total
+  uses, code prefix.
+
+Per-ability switches and limits live on the Abilities tab; the kill switch on the Overview.
