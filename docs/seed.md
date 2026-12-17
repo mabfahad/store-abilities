@@ -32,7 +32,7 @@ wp store-abilities seed --reset-only            # remove the seed data
 | `healthy` | No problem found. |
 
 Data is generated with a fixed random seed, so every run produces the same store relative to
-today. Outgoing mail is blocked while seeding so demo customers get no emails. Orders are synced
+today. Outgoing mail is intercepted while seeding (reported as sent, nothing leaves the site) so demo customers get no emails. Orders are synced
 into the Analytics tables straight away.
 
 ## Reset

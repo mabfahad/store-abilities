@@ -98,8 +98,9 @@ final class SeedCommand {
 			}
 		}
 
-		// Demo customers must never get order emails.
-		add_filter( 'pre_wp_mail', '__return_false', 999 );
+		// Demo customers must never get order emails. Report them as handled, not failed:
+		// newer WooCommerce adds an "email failed" note to the order when sending fails.
+		add_filter( 'pre_wp_mail', '__return_true', 999 );
 
 		// Same data on every run.
 		mt_srand( 20260101 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- deterministic on purpose.
