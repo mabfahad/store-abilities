@@ -1,0 +1,28 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build output (run `npm run build`)
+/build/
+
+# Tooling caches
+.phpunit.result.cache
+.phpunit.cache/
+.phpcs-cache
+/coverage/
+/test-results/
+/playwright-report/
+/evals/results/
+
+# Local env
+.env
+.wp-env.override.json
+*.log
+/dist/
