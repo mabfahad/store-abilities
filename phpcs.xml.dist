@@ -79,6 +79,17 @@
 	<rule ref="WordPress.DB.DirectDatabaseQuery">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
+	<!-- Test method names describe the test; data-provider docblocks carry only tags. -->
+	<rule ref="Squiz.Commenting.FunctionComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment.MissingShort">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment.ShortNotCapital">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+
 	<!-- wp eval-file runs evals/run.php inside a function, so its variables are not globals. -->
 	<rule ref="WordPress.WP.GlobalVariablesOverride">
 		<exclude-pattern>/evals/*</exclude-pattern>

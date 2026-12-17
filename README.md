@@ -25,3 +25,24 @@ npm run start           # rebuilds on change
 ```
 
 The admin screen lives at **WooCommerce > AI Abilities**.
+
+### Tests
+
+```bash
+composer install
+npx wp-env start                       # WordPress + WooCommerce in Docker
+npx wp-env run tests-cli --env-cwd=wp-content/plugins/store-abilities vendor/bin/phpunit
+```
+
+Without wp-env, point the WordPress test library at a separate, empty database: copy
+`vendor/wp-phpunit/wp-phpunit/wp-tests-config-sample.php`, fill in the database and `ABSPATH` of
+a spare WordPress core download, then run
+`WP_PHPUNIT__TESTS_CONFIG=/path/to/wp-tests-config.php WC_PLUGIN_FILE=/path/to/woocommerce.php vendor/bin/phpunit`.
+The suite drops and recreates its tables on every run, so never use a site's own database.
+
+| Suite | Covers |
+| --- | --- |
+| `unit` | Masking, redaction levels, periods, coupon guardrails, failure classification, rate limits. |
+| `integration` | Permissions and the kill switch, per-ability switches, rate limits, audit log, redaction of results, agent login block, coupon drafts and the approval queue, order diagnosis and untrusted text, the admin REST API. |
+
+`composer lint` (WordPress Coding Standards) and `composer analyse` (PHPStan level 6) must pass too.
