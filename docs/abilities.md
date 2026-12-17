@@ -78,3 +78,22 @@ Output: `summary`, `order` (id, number, status, total, currency, gateway, create
 - `gateway_refund_id` comes from refund meta, or from the gateway's order note written within
   ten minutes of the refund (Stripe `re_…`, WooPayments, PayPal "Refund ID: …").
 - An unknown order ID returns the error `store_abilities_order_not_found` (HTTP 404).
+
+## `store-abilities/coupon-insights`
+
+"Is SUMMER20 working?" Explains one coupon.
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `code` | string, required | Coupon code, case-insensitive. |
+
+Output: `summary`, `status`, `coupon` (id, code, discount_type, amount, free_shipping, expires,
+post_status), `usage`, `restrictions`, `issues[]` (`id`, `severity`, `detail`).
+
+- `status`: `active`, `expired`, `scheduled`, `disabled` (not published) or `usage_limit_reached`.
+- `usage.revenue_influenced` is the net sales of paid orders that used the coupon;
+  `usage.discount_total` is the discount they received (from `wc_order_coupon_lookup`).
+- `issues` lists configuration that commonly makes WooCommerce reject the coupon at checkout.
+  `blocking` means nobody can use it now; `warning` and `info` explain who gets rejected and why.
+- The email allow-list is returned as a count only, never the addresses.
+- An unknown code returns `store_abilities_coupon_not_found` with up to five similar codes.

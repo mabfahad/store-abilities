@@ -45,6 +45,7 @@ final class Registry {
 				StockLow::class,
 				SalesSummary::class,
 				RefundStatus::class,
+				CouponInsights::class,
 			);
 
 			/**
