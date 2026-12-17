@@ -121,3 +121,13 @@ Every non-OK check carries a `fix` written for a store owner.
 
 Logs are read through `StoreAbilities\Support\LogReader`, which supports both the file handler
 (WooCommerce 8.6+ file names) and the database handler, and only reads the last 2 MB of each file.
+
+## `store-abilities/order-diagnose`
+
+"Why did order #1234 fail?" Input: `order_id` (integer, required).
+
+Output: `summary`, `order`, `timezone`, `timeline[]` (`at`, `event`, `source`, `ref`),
+`likely_causes[]` (`id`, `confidence`, `explanation`, `evidence[]`), `suggested_actions[]`,
+`untrusted` (`customer_note`, `evidence` keyed by ref).
+
+See [diagnostics.md](diagnostics.md) for the evidence sources and rules.
