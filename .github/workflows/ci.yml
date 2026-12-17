@@ -72,6 +72,9 @@ jobs:
       - name: Start WordPress and WooCommerce
         run: npx wp-env start
 
+      - name: Show plugins in the tests container
+        run: npx wp-env run tests-cli ls wp-content/plugins
+
       - name: PHPUnit
         run: npx wp-env run tests-cli --env-cwd=wp-content/plugins/store-abilities vendor/bin/phpunit
 

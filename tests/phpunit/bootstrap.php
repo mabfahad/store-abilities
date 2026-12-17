@@ -21,7 +21,16 @@ if ( ! file_exists( $tests_dir . '/includes/functions.php' ) ) {
 
 require_once $tests_dir . '/includes/functions.php';
 
-$wc_file = getenv( 'WC_PLUGIN_FILE' ) ? getenv( 'WC_PLUGIN_FILE' ) : dirname( $root ) . '/woocommerce/woocommerce.php';
+$wc_file = getenv( 'WC_PLUGIN_FILE' );
+if ( ! $wc_file ) {
+	// wp-env may mount the downloaded plugin under a folder named after the zip.
+	$candidates = array_merge( array( dirname( $root ) . '/woocommerce/woocommerce.php' ), (array) glob( dirname( $root ) . '/*/woocommerce.php' ) );
+	$wc_file    = (string) current( array_filter( $candidates, 'is_readable' ) );
+}
+if ( ! $wc_file ) {
+	fwrite( STDERR, 'WooCommerce not found next to the plugin. Set WC_PLUGIN_FILE.' . PHP_EOL ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	exit( 1 );
+}
 
 tests_add_filter(
 	'muplugins_loaded',
