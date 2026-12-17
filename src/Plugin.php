@@ -72,6 +72,8 @@ final class Plugin {
 			return;
 		}
 
+		Abilities\Registry::init();
+
 		/**
 		 * Fires when Store Abilities has loaded and its requirements are met.
 		 *
