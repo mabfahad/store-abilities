@@ -74,6 +74,7 @@ final class Plugin {
 
 		Installer::maybe_upgrade();
 		Governance\Guard::init();
+		Governance\AgentRole::init();
 		Abilities\Registry::init();
 		Diagnostics\MailFailureRecorder::init();
 
@@ -113,6 +114,7 @@ final class Plugin {
 	 */
 	public static function activate(): void {
 		Installer::install();
+		Governance\AgentRole::register();
 		update_option( 'store_abilities_version', STORE_ABILITIES_VERSION, false );
 	}
 

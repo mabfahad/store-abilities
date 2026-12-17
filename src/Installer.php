@@ -44,6 +44,10 @@ final class Installer {
 		if ( get_option( self::DB_VERSION_OPTION ) !== self::DB_VERSION ) {
 			self::install();
 		}
+		// The role is stored in the database; restore it if something removed it.
+		if ( ! get_role( Governance\AgentRole::ROLE ) ) {
+			Governance\AgentRole::register();
+		}
 	}
 
 	/**

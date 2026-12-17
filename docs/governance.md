@@ -115,3 +115,21 @@ keeps them strings, so redacted output still validates against the ability's out
 `partial`. Card data is never read by any ability.
 
 The `store_abilities_redacted_result` filter receives the redacted and the original result.
+
+## AI Agent role and user
+
+The agent connects as its own user, never as an administrator.
+
+- Role `sa_ai_agent` ("AI Agent") with exactly three capabilities: `read`,
+  `view_woocommerce_reports` and `sa_use_abilities`. It cannot edit posts, products or orders,
+  or manage WooCommerce. Writes go through abilities, which hold them for approval.
+- `AgentRole::ensure_user()` creates one user (`ai-agent`, email `ai-agent@agent.invalid`, random
+  64-character password nobody knows) and marks it with the `_store_abilities_agent` user meta.
+  The Connect wizard calls it and then creates an application password for that user.
+- The agent user **cannot sign in with a username and password** (`wp_authenticate_user` returns
+  an error) and cannot open wp-admin screens. It can only authenticate over REST with an
+  application password.
+- WordPress itself only offers application passwords over HTTPS, or on sites whose
+  `WP_ENVIRONMENT_TYPE` is `local`.
+- The role is created on activation and recreated on load if something removed it. Uninstall
+  removes it.
