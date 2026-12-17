@@ -97,3 +97,27 @@ post_status), `usage`, `restrictions`, `issues[]` (`id`, `severity`, `detail`).
   `blocking` means nobody can use it now; `warning` and `info` explain who gets rejected and why.
 - The email allow-list is returned as a count only, never the addresses.
 - An unknown code returns `store_abilities_coupon_not_found` with up to five similar codes.
+
+## `store-abilities/store-health`
+
+"Is anything broken?" No input. Returns `summary`, an overall `status` (`ok`, `warning`,
+`critical`), `checks[]` (`id`, `label`, `status`, `detail`, `fix`) with problems listed first,
+and `untrusted` log excerpts.
+
+| Check ID | Looks at |
+| --- | --- |
+| `versions` | WordPress, WooCommerce and PHP versions (warns below PHP 8.1) |
+| `wc_db_update` | `woocommerce_db_version` behind the installed WooCommerce |
+| `hpos_sync`, `hpos_incompatible` | Order storage mode, orders waiting to sync, active plugins that declare HPOS incompatibility |
+| `wp_cron` | Events more than an hour overdue (critical after 6 hours) |
+| `action_scheduler_failed` | Failed jobs in the last 7 days, grouped by hook |
+| `action_scheduler_past_due` | Pending jobs more than an hour late |
+| `webhooks` | Webhooks with failures or disabled after failures |
+| `template_overrides` | Outdated WooCommerce template overrides in the theme |
+| `fatal_errors` | Entries in the `fatal-errors` WooCommerce log in the last 7 days |
+| `https` | Site not on HTTPS (info only on local sites) |
+
+Every non-OK check carries a `fix` written for a store owner.
+
+Logs are read through `StoreAbilities\Support\LogReader`, which supports both the file handler
+(WooCommerce 8.6+ file names) and the database handler, and only reads the last 2 MB of each file.

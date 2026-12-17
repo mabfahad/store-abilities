@@ -134,11 +134,18 @@ abstract class AbstractAbility {
 	 * @return array<string, mixed>
 	 */
 	public function registration_args(): array {
+		$input_schema = $this->input_schema();
+		// Core only applies a top-level default when the caller sends no input at all.
+		// Without it, a call with no arguments fails validation against an object schema.
+		if ( 'object' === ( $input_schema['type'] ?? '' ) && ! array_key_exists( 'default', $input_schema ) ) {
+			$input_schema['default'] = array();
+		}
+
 		return array(
 			'label'               => $this->label(),
 			'description'         => $this->description(),
 			'category'            => $this->category(),
-			'input_schema'        => $this->input_schema(),
+			'input_schema'        => $input_schema,
 			'output_schema'       => $this->output_schema(),
 			'execute_callback'    => array( $this, 'execute' ),
 			'permission_callback' => array( $this, 'permission' ),

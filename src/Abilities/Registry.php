@@ -46,6 +46,7 @@ final class Registry {
 				SalesSummary::class,
 				RefundStatus::class,
 				CouponInsights::class,
+				StoreHealth::class,
 			);
 
 			/**
