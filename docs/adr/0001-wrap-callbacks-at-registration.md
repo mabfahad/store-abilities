@@ -31,6 +31,18 @@ Since WordPress 7.2 an ability can declare `required_capabilities` instead of a 
 callback. Core checks those *before* the callback, so a missing capability would bypass our
 wrapper and go unlogged. The wrapper therefore moves `required_capabilities` into its own check.
 
+### Which check runs where
+
+Core turns any permission failure into a generic `ability_invalid_permissions` error, so an agent
+cannot tell "paused" or "retry in 40 seconds" from "not allowed". The REST `run` route also calls
+`check_permissions()` twice (once in the route, once inside `execute()`). So:
+
+- the **permission wrapper** only answers "may this user call it at all?" (agent capability or
+  `manage_woocommerce`, the moved `required_capabilities`, the ability's own callback). It has no
+  side effects besides logging a denial once per request;
+- the **execute wrapper** checks the kill switch, the per-ability switch and the rate limit, takes
+  the rate-limit token, and returns specific errors the agent can act on.
+
 ## Consequences
 
 - One code path for every managed ability, on every supported WordPress version.

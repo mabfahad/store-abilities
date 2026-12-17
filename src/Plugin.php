@@ -73,6 +73,7 @@ final class Plugin {
 		}
 
 		Installer::maybe_upgrade();
+		Governance\Guard::init();
 		Abilities\Registry::init();
 		Diagnostics\MailFailureRecorder::init();
 

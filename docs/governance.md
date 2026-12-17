@@ -4,6 +4,49 @@ Governance applies to every **managed** ability: ours (`store-abilities/*`) and 
 (`woocommerce/*`). It is enforced by wrapping each ability's callbacks at registration time
 (see [ADR 0001](adr/0001-wrap-callbacks-at-registration.md)).
 
+## Call lifecycle
+
+```
+execute()
+ ├─ permission wrapper ── Gate::check_access ── required_capabilities ── original permission_callback
+ │                         (denials → audit log, once per request)
+ └─ execute wrapper ───── Gate::check_runtime (paused? switched off? rate limit?)
+                          RateLimiter::consume
+                          original execute_callback (timed; exceptions become WP_Error)
+                          AuditLog::record (ok / error)
+                          Redactor::apply
+```
+
+Errors the agent can see:
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `store_abilities_paused` | 503 | The owner paused all AI access. |
+| `store_abilities_disabled` | 403 | This ability is switched off. |
+| `store_abilities_rate_limited` | 429 | Too many calls; `retry_after` seconds in the error data. |
+| `ability_invalid_permissions` | 403 | Core's generic error when the user may not call the ability. |
+
+### Who may call
+
+A user needs the `sa_use_abilities` capability (the AI Agent role) or `manage_woocommerce`, plus
+whatever the ability itself requires (for our read abilities: `view_woocommerce_reports`).
+
+### Rate limits
+
+A token bucket per user and ability: it holds `rate_limit` tokens and refills at `rate_limit`
+per hour. `0` means unlimited. State is kept in a transient, so it uses the object cache when
+one is installed.
+
+## Audit log
+
+Every governed call writes one row: `ok`, `error` (the ability returned a `WP_Error` or threw),
+`denied` (with the reason), or `pending` (held for approval). Input is redacted before storage,
+`result_summary` is the result's `summary` (or the error), `client_info` records the channel
+(`mcp`, `rest`, `cli`, `php`) and user agent, and the client IP is stored only as an HMAC-SHA256
+hash keyed with the site's auth salt.
+
+Filters and actions: `store_abilities_audit_log_enabled`, `store_abilities_audit_logged`.
+
 ## Settings
 
 All settings live in one option, `store_abilities_settings`, stored with `autoload = no`.
