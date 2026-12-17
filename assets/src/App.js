@@ -8,6 +8,7 @@ import { __ } from '@wordpress/i18n';
 import Abilities from './screens/Abilities';
 import Activity from './screens/Activity';
 import Approvals from './screens/Approvals';
+import Connect from './screens/Connect';
 import Overview from './screens/Overview';
 import Settings from './screens/Settings';
 
@@ -16,6 +17,7 @@ const config = window.storeAbilities || {};
 export default function App() {
 	const [ pending, setPending ] = useState( config.pending || 0 );
 	const [ , setPaused ] = useState( !! config.paused );
+	const [ connecting, setConnecting ] = useState( false );
 
 	const tabs = [
 		{ name: 'overview', title: __( 'Overview', 'store-abilities' ) },
@@ -44,7 +46,7 @@ export default function App() {
 						case 'overview':
 							return (
 								<Overview
-									onConnect={ () => {} }
+									onConnect={ () => setConnecting( true ) }
 									onPausedChange={ setPaused }
 								/>
 							);
@@ -61,6 +63,7 @@ export default function App() {
 					}
 				} }
 			</TabPanel>
+			{ connecting && <Connect onClose={ () => setConnecting( false ) } /> }
 		</div>
 	);
 }

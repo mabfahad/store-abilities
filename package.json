@@ -12,6 +12,7 @@
 		"format": "wp-scripts format assets/src"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.0",
 		"@wordpress/scripts": "^30.27.0"
 	}
 }

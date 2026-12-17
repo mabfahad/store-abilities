@@ -51,3 +51,22 @@ show the pending count.
   uses, code prefix.
 
 Per-ability switches and limits live on the Abilities tab; the kill switch on the Overview.
+
+## Connect wizard
+
+Opened from **Connect an AI client** on the Overview. Four steps:
+
+1. **Agent user**: creates the `ai-agent` user with the AI Agent role (or reuses it).
+2. **Password**: creates an application password for it, named after the client. The plain
+   password is shown once and never stored by the plugin.
+3. **Add to your client**: generates the config for Claude Desktop (`mcpServers` JSON), Claude
+   Code (`claude mcp add …`), Cursor / VS Code, or a raw HTTP request (endpoint and Basic auth
+   header). The stdio clients use the `@automattic/mcp-wordpress-remote` proxy through `npx`
+   (Node.js 22+).
+4. **Test**: polls every 5 seconds for the first call from the agent user, and offers **Run
+   server-side test**, which runs `store-health` as the agent user to prove its permissions work.
+
+The wizard warns when application passwords are unavailable (plain HTTP without
+`WP_ENVIRONMENT_TYPE=local`) or the MCP Adapter plugin is not active. **Connected clients** lists
+the agent's application passwords with when they were created and last used, and a one-click
+**Revoke**.
