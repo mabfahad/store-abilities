@@ -82,6 +82,7 @@ final class Plugin {
 		Abilities\CouponCreate::init();
 		Rest\Controller::init();
 		Mcp\Server::init();
+		Cli\SeedCommand::register();
 		if ( is_admin() ) {
 			Admin\Page::init();
 		}
