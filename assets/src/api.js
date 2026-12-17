@@ -24,4 +24,5 @@ export const getWithTotal = async ( path, query = {} ) => {
 export const post = ( path, data = {} ) =>
 	apiFetch( { path: base + path, method: 'POST', data } );
 
-export const del = ( path ) => apiFetch( { path: base + path, method: 'DELETE' } );
+export const del = ( path ) =>
+	apiFetch( { path: base + path, method: 'DELETE' } );

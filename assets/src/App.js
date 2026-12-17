@@ -39,7 +39,9 @@ export default function App() {
 
 	return (
 		<div className="sa-app">
-			<h1 className="wp-heading-inline">{ __( 'AI Abilities', 'store-abilities' ) }</h1>
+			<h1 className="wp-heading-inline">
+				{ __( 'AI Abilities', 'store-abilities' ) }
+			</h1>
 			<TabPanel className="sa-tabs" tabs={ tabs }>
 				{ ( tab ) => {
 					switch ( tab.name ) {
@@ -53,7 +55,11 @@ export default function App() {
 						case 'abilities':
 							return <Abilities />;
 						case 'activity':
-							return <Activity abilities={ config.abilities || [] } />;
+							return (
+								<Activity
+									abilities={ config.abilities || [] }
+								/>
+							);
 						case 'approvals':
 							return <Approvals onCountChange={ setPending } />;
 						case 'settings':
@@ -63,7 +69,9 @@ export default function App() {
 					}
 				} }
 			</TabPanel>
-			{ connecting && <Connect onClose={ () => setConnecting( false ) } /> }
+			{ connecting && (
+				<Connect onClose={ () => setConnecting( false ) } />
+			) }
 		</div>
 	);
 }

@@ -8,7 +8,9 @@ export default function StatCard( { label, value, note, tone } ) {
 		<Card className="sa-stat">
 			<CardBody>
 				<div className="sa-stat__label">{ label }</div>
-				<div className={ `sa-stat__value ${ tone ? 'is-' + tone : '' }` }>
+				<div
+					className={ `sa-stat__value ${ tone ? 'is-' + tone : '' }` }
+				>
 					{ value }
 				</div>
 				{ note && <div className="sa-stat__note">{ note }</div> }

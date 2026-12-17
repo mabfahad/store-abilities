@@ -1,7 +1,13 @@
 /**
  * Overview: connection status, kill switch, today's activity, most used abilities.
  */
-import { Button, Card, CardBody, CardHeader, Notice } from '@wordpress/components';
+import {
+	Button,
+	Card,
+	CardBody,
+	CardHeader,
+	Notice,
+} from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -12,7 +18,9 @@ import useResource from '../useResource';
 import { clientName, timeAgo } from '../utils';
 
 export default function Overview( { onConnect, onPausedChange } ) {
-	const { data, error, loading, reload } = useResource( () => get( '/overview' ) );
+	const { data, error, loading, reload } = useResource( () =>
+		get( '/overview' )
+	);
 	const [ busy, setBusy ] = useState( false );
 
 	if ( loading && ! data ) {
@@ -35,17 +43,29 @@ export default function Overview( { onConnect, onPausedChange } ) {
 	const maxCalls = Math.max( 1, ...top.map( ( row ) => row.calls ) );
 	const deniedNote = [
 		denials.rate_limited &&
-			/* translators: %d: count */
-			sprintf( __( '%d rate-limited', 'store-abilities' ), denials.rate_limited ),
+			sprintf(
+				/* translators: %d: count */
+				__( '%d rate-limited', 'store-abilities' ),
+				denials.rate_limited
+			),
 		denials.disabled &&
-			/* translators: %d: count */
-			sprintf( __( '%d disabled', 'store-abilities' ), denials.disabled ),
+			sprintf(
+				/* translators: %d: count */
+				__( '%d disabled', 'store-abilities' ),
+				denials.disabled
+			),
 		denials.paused &&
-			/* translators: %d: count */
-			sprintf( __( '%d while paused', 'store-abilities' ), denials.paused ),
+			sprintf(
+				/* translators: %d: count */
+				__( '%d while paused', 'store-abilities' ),
+				denials.paused
+			),
 		denials.forbidden &&
-			/* translators: %d: count */
-			sprintf( __( '%d not allowed', 'store-abilities' ), denials.forbidden ),
+			sprintf(
+				/* translators: %d: count */
+				__( '%d not allowed', 'store-abilities' ),
+				denials.forbidden
+			),
 	]
 		.filter( Boolean )
 		.join( ' · ' );
@@ -54,20 +74,32 @@ export default function Overview( { onConnect, onPausedChange } ) {
 		<div className="sa-overview">
 			{ data.paused && (
 				<Notice status="warning" isDismissible={ false }>
-					{ __( 'AI access is paused. Every ability call is refused until you resume it.', 'store-abilities' ) }
+					{ __(
+						'AI access is paused. Every ability call is refused until you resume it.',
+						'store-abilities'
+					) }
 				</Notice>
 			) }
 
 			<Card className="sa-connection">
 				<CardBody>
-					<span className={ `sa-dot ${ data.last_call ? 'is-ok' : 'is-idle' }` } />
+					<span
+						className={ `sa-dot ${
+							data.last_call ? 'is-ok' : 'is-idle'
+						}` }
+					/>
 					<div className="sa-connection__text">
 						{ data.last_call ? (
 							<>
-								<strong>{ __( 'Connected.', 'store-abilities' ) }</strong>{ ' ' }
+								<strong>
+									{ __( 'Connected.', 'store-abilities' ) }
+								</strong>{ ' ' }
 								{ sprintf(
 									/* translators: 1: time ago, 2: client name, 3: user login */
-									__( 'Last call %1$s from %2$s as user %3$s.', 'store-abilities' ),
+									__(
+										'Last call %1$s from %2$s as user %3$s.',
+										'store-abilities'
+									),
 									timeAgo( data.last_call.ts, data.now ),
 									clientName( data.last_call.client ),
 									data.last_call.user || '?'
@@ -75,16 +107,30 @@ export default function Overview( { onConnect, onPausedChange } ) {
 							</>
 						) : (
 							<>
-								<strong>{ __( 'Not connected yet.', 'store-abilities' ) }</strong>{ ' ' }
-								{ __( 'Connect Claude, ChatGPT or another MCP client to start.', 'store-abilities' ) }
+								<strong>
+									{ __(
+										'Not connected yet.',
+										'store-abilities'
+									) }
+								</strong>{ ' ' }
+								{ __(
+									'Connect Claude, ChatGPT or another MCP client to start.',
+									'store-abilities'
+								) }
 							</>
 						) }
 					</div>
 					<div className="sa-connection__actions">
 						<Button variant="secondary" onClick={ onConnect }>
 							{ data.last_call
-								? __( 'Connect another client', 'store-abilities' )
-								: __( 'Connect an AI client', 'store-abilities' ) }
+								? __(
+										'Connect another client',
+										'store-abilities'
+								  )
+								: __(
+										'Connect an AI client',
+										'store-abilities'
+								  ) }
 						</Button>
 						<Button
 							variant={ data.paused ? 'primary' : 'secondary' }
@@ -95,7 +141,10 @@ export default function Overview( { onConnect, onPausedChange } ) {
 						>
 							{ data.paused
 								? __( 'Resume AI access', 'store-abilities' )
-								: __( 'Pause all AI access', 'store-abilities' ) }
+								: __(
+										'Pause all AI access',
+										'store-abilities'
+								  ) }
 						</Button>
 					</div>
 				</CardBody>
@@ -141,7 +190,10 @@ export default function Overview( { onConnect, onPausedChange } ) {
 			<Card>
 				<CardHeader>
 					<h2 className="sa-card-title">
-						{ __( 'Most used abilities (7 days)', 'store-abilities' ) }
+						{ __(
+							'Most used abilities (7 days)',
+							'store-abilities'
+						) }
 					</h2>
 				</CardHeader>
 				<CardBody>
@@ -149,10 +201,18 @@ export default function Overview( { onConnect, onPausedChange } ) {
 						<table className="widefat striped sa-table">
 							<thead>
 								<tr>
-									<th>{ __( 'Ability', 'store-abilities' ) }</th>
-									<th className="num">{ __( 'Calls', 'store-abilities' ) }</th>
-									<th className="num">{ __( 'Errors', 'store-abilities' ) }</th>
-									<th>{ __( 'Share', 'store-abilities' ) }</th>
+									<th>
+										{ __( 'Ability', 'store-abilities' ) }
+									</th>
+									<th className="num">
+										{ __( 'Calls', 'store-abilities' ) }
+									</th>
+									<th className="num">
+										{ __( 'Errors', 'store-abilities' ) }
+									</th>
+									<th>
+										{ __( 'Share', 'store-abilities' ) }
+									</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -167,7 +227,11 @@ export default function Overview( { onConnect, onPausedChange } ) {
 											<span
 												className="sa-bar"
 												style={ {
-													width: `${ Math.round( ( row.calls / maxCalls ) * 100 ) }%`,
+													width: `${ Math.round(
+														( row.calls /
+															maxCalls ) *
+															100
+													) }%`,
 												} }
 											/>
 										</td>
@@ -176,7 +240,12 @@ export default function Overview( { onConnect, onPausedChange } ) {
 							</tbody>
 						</table>
 					) : (
-						<p>{ __( 'No calls in the last 7 days.', 'store-abilities' ) }</p>
+						<p>
+							{ __(
+								'No calls in the last 7 days.',
+								'store-abilities'
+							) }
+						</p>
 					) }
 				</CardBody>
 			</Card>

@@ -21,9 +21,24 @@ const STATUS_LABELS = {
 };
 
 function toCsv( rows ) {
-	const columns = [ 'created_at', 'status', 'ability', 'user', 'input_json', 'result_summary', 'duration_ms', 'client_info' ];
-	const escape = ( value ) => `"${ String( value ?? '' ).replace( /"/g, '""' ) }"`;
-	return [ columns.join( ',' ), ...rows.map( ( row ) => columns.map( ( c ) => escape( row[ c ] ) ).join( ',' ) ) ].join( '\n' );
+	const columns = [
+		'created_at',
+		'status',
+		'ability',
+		'user',
+		'input_json',
+		'result_summary',
+		'duration_ms',
+		'client_info',
+	];
+	const escape = ( value ) =>
+		`"${ String( value ?? '' ).replace( /"/g, '""' ) }"`;
+	return [
+		columns.join( ',' ),
+		...rows.map( ( row ) =>
+			columns.map( ( c ) => escape( row[ c ] ) ).join( ',' )
+		),
+	].join( '\n' );
 }
 
 export default function Activity( { abilities = [] } ) {
@@ -36,7 +51,12 @@ export default function Activity( { abilities = [] } ) {
 
 	const filters = { hours, status, ability };
 	const { data, error, loading, reload } = useResource(
-		() => getWithTotal( '/activity', { ...filters, page, per_page: PER_PAGE } ),
+		() =>
+			getWithTotal( '/activity', {
+				...filters,
+				page,
+				per_page: PER_PAGE,
+			} ),
 		[ hours, status, ability, page ]
 	);
 
@@ -47,11 +67,16 @@ export default function Activity( { abilities = [] } ) {
 
 	const exportCsv = async () => {
 		setExporting( true );
-		const { items } = await getWithTotal( '/activity', { ...filters, per_page: 1000 } );
+		const { items } = await getWithTotal( '/activity', {
+			...filters,
+			per_page: 1000,
+		} );
 		const blob = new Blob( [ toCsv( items ) ], { type: 'text/csv' } );
 		const link = document.createElement( 'a' );
 		link.href = URL.createObjectURL( blob );
-		link.download = `store-abilities-activity-${ new Date().toISOString().slice( 0, 10 ) }.csv`;
+		link.download = `store-abilities-activity-${ new Date()
+			.toISOString()
+			.slice( 0, 10 ) }.csv`;
 		link.click();
 		URL.revokeObjectURL( link.href );
 		setExporting( false );
@@ -68,10 +93,22 @@ export default function Activity( { abilities = [] } ) {
 					value={ hours }
 					onChange={ setFilter( setHours ) }
 					options={ [
-						{ label: __( 'Last hour', 'store-abilities' ), value: '1' },
-						{ label: __( 'Last 24 hours', 'store-abilities' ), value: '24' },
-						{ label: __( 'Last 7 days', 'store-abilities' ), value: '168' },
-						{ label: __( 'Last 30 days', 'store-abilities' ), value: '720' },
+						{
+							label: __( 'Last hour', 'store-abilities' ),
+							value: '1',
+						},
+						{
+							label: __( 'Last 24 hours', 'store-abilities' ),
+							value: '24',
+						},
+						{
+							label: __( 'Last 7 days', 'store-abilities' ),
+							value: '168',
+						},
+						{
+							label: __( 'Last 30 days', 'store-abilities' ),
+							value: '720',
+						},
 					] }
 				/>
 				<SelectControl
@@ -81,7 +118,9 @@ export default function Activity( { abilities = [] } ) {
 					onChange={ setFilter( setStatus ) }
 					options={ [
 						{ label: __( 'All', 'store-abilities' ), value: '' },
-						...Object.entries( STATUS_LABELS ).map( ( [ value, label ] ) => ( { value, label } ) ),
+						...Object.entries( STATUS_LABELS ).map(
+							( [ value, label ] ) => ( { value, label } )
+						),
 					] }
 				/>
 				<SelectControl
@@ -91,11 +130,19 @@ export default function Activity( { abilities = [] } ) {
 					onChange={ setFilter( setAbility ) }
 					options={ [
 						{ label: __( 'All', 'store-abilities' ), value: '' },
-						...abilities.map( ( name ) => ( { label: name, value: name } ) ),
+						...abilities.map( ( name ) => ( {
+							label: name,
+							value: name,
+						} ) ),
 					] }
 				/>
 				<div className="sa-filters__spacer" />
-				<Button variant="secondary" onClick={ exportCsv } isBusy={ exporting } disabled={ exporting || ! data?.total }>
+				<Button
+					variant="secondary"
+					onClick={ exportCsv }
+					isBusy={ exporting }
+					disabled={ exporting || ! data?.total }
+				>
 					{ __( 'Export CSV', 'store-abilities' ) }
 				</Button>
 			</div>
@@ -111,30 +158,52 @@ export default function Activity( { abilities = [] } ) {
 							<th>{ __( 'Status', 'store-abilities' ) }</th>
 							<th>{ __( 'Ability', 'store-abilities' ) }</th>
 							<th>{ __( 'User', 'store-abilities' ) }</th>
-							<th>{ __( 'Input (redacted)', 'store-abilities' ) }</th>
+							<th>
+								{ __( 'Input (redacted)', 'store-abilities' ) }
+							</th>
 							<th>{ __( 'Result', 'store-abilities' ) }</th>
-							<th className="num">{ __( 'ms', 'store-abilities' ) }</th>
+							<th className="num">
+								{ __( 'ms', 'store-abilities' ) }
+							</th>
 						</tr>
 					</thead>
 					<tbody>
 						{ ( data?.items || [] ).map( ( row ) => (
-							<tr key={ row.id } className="is-clickable" onClick={ () => openRow( row.id ) }>
-								<td title={ row.created_at + ' UTC' }>{ dateTime( row.ts ) }</td>
+							<tr
+								key={ row.id }
+								className="is-clickable"
+								onClick={ () => openRow( row.id ) }
+							>
+								<td title={ row.created_at + ' UTC' }>
+									{ dateTime( row.ts ) }
+								</td>
 								<td>
-									<span className={ `sa-status is-${ row.status }` }>{ STATUS_LABELS[ row.status ] || row.status }</span>
+									<span
+										className={ `sa-status is-${ row.status }` }
+									>
+										{ STATUS_LABELS[ row.status ] ||
+											row.status }
+									</span>
 								</td>
 								<td>{ shortAbility( row.ability ) }</td>
 								<td>{ row.user }</td>
 								<td className="sa-truncate">
 									<code>{ row.input_json }</code>
 								</td>
-								<td className="sa-truncate">{ row.result_summary }</td>
+								<td className="sa-truncate">
+									{ row.result_summary }
+								</td>
 								<td className="num">{ row.duration_ms }</td>
 							</tr>
 						) ) }
 						{ data && ! data.items.length && (
 							<tr>
-								<td colSpan="7">{ __( 'No calls match these filters.', 'store-abilities' ) }</td>
+								<td colSpan="7">
+									{ __(
+										'No calls match these filters.',
+										'store-abilities'
+									) }
+								</td>
 							</tr>
 						) }
 					</tbody>
@@ -143,19 +212,30 @@ export default function Activity( { abilities = [] } ) {
 
 			{ data && data.pages > 1 && (
 				<div className="sa-pager">
-					<Button variant="secondary" disabled={ page <= 1 } onClick={ () => setPage( page - 1 ) }>
+					<Button
+						variant="secondary"
+						disabled={ page <= 1 }
+						onClick={ () => setPage( page - 1 ) }
+					>
 						{ __( 'Previous', 'store-abilities' ) }
 					</Button>
 					<span>
 						{ sprintf(
 							/* translators: 1: page, 2: pages, 3: total rows */
-							__( 'Page %1$d of %2$d (%3$d calls)', 'store-abilities' ),
+							__(
+								'Page %1$d of %2$d (%3$d calls)',
+								'store-abilities'
+							),
 							page,
 							data.pages,
 							data.total
 						) }
 					</span>
-					<Button variant="secondary" disabled={ page >= data.pages } onClick={ () => setPage( page + 1 ) }>
+					<Button
+						variant="secondary"
+						disabled={ page >= data.pages }
+						onClick={ () => setPage( page + 1 ) }
+					>
 						{ __( 'Next', 'store-abilities' ) }
 					</Button>
 				</div>
@@ -178,14 +258,24 @@ export default function Activity( { abilities = [] } ) {
 						<dt>{ __( 'Status', 'store-abilities' ) }</dt>
 						<dd>{ open.status }</dd>
 						<dt>{ __( 'Source', 'store-abilities' ) }</dt>
-						<dd>{ 'ours' === open.source ? 'Store Abilities' : 'WooCommerce' }</dd>
+						<dd>
+							{ 'ours' === open.source
+								? 'Store Abilities'
+								: 'WooCommerce' }
+						</dd>
 						<dt>{ __( 'Client', 'store-abilities' ) }</dt>
 						<dd>{ open.client_info }</dd>
 						<dt>{ __( 'Duration', 'store-abilities' ) }</dt>
 						<dd>{ open.duration_ms } ms</dd>
 						<dt>{ __( 'Input (redacted)', 'store-abilities' ) }</dt>
 						<dd>
-							<pre>{ JSON.stringify( JSON.parse( open.input_json || 'null' ), null, 2 ) }</pre>
+							<pre>
+								{ JSON.stringify(
+									JSON.parse( open.input_json || 'null' ),
+									null,
+									2
+								) }
+							</pre>
 						</dd>
 						<dt>{ __( 'Result', 'store-abilities' ) }</dt>
 						<dd>{ open.result_summary }</dd>

@@ -1,20 +1,31 @@
 /**
  * Approvals: write requests wait here as drafts. Nothing goes live until a human approves it.
  */
-import { Button, Card, CardBody, CardHeader, Notice, SelectControl, TextControl } from '@wordpress/components';
+import {
+	Button,
+	Card,
+	CardBody,
+	CardHeader,
+	Notice,
+	SelectControl,
+	TextControl,
+} from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { get, post } from '../api';
 import { ErrorNotice, Loading } from '../components/Loading';
 import useResource from '../useResource';
-import { clientName, timeAgo } from '../utils';
+import { timeAgo } from '../utils';
 
 function expiresIn( ts ) {
 	const hours = Math.round( ( ts - Date.now() / 1000 ) / 3600 );
 	return hours <= 0
 		? __( 'expires soon', 'store-abilities' )
-		: /* translators: %d: hours */ sprintf( __( 'expires in %d h', 'store-abilities' ), hours );
+		: /* translators: %d: hours */ sprintf(
+				__( 'expires in %d h', 'store-abilities' ),
+				hours
+		  );
 }
 
 function Request( { item, onDecided } ) {
@@ -41,7 +52,9 @@ function Request( { item, onDecided } ) {
 		<Card className="sa-request">
 			<CardHeader>
 				<div>
-					<span className="sa-pill is-write">{ __( 'write', 'store-abilities' ) }</span>{ ' ' }
+					<span className="sa-pill is-write">
+						{ __( 'write', 'store-abilities' ) }
+					</span>{ ' ' }
 					<strong>
 						{ preview.title || item.ability } · #{ item.id }
 					</strong>{ ' ' }
@@ -49,13 +62,22 @@ function Request( { item, onDecided } ) {
 						{ sprintf(
 							/* translators: 1: user, 2: time ago */
 							__( 'requested by %1$s · %2$s', 'store-abilities' ),
-							item.requested_login || __( 'unknown', 'store-abilities' ),
+							item.requested_login ||
+								__( 'unknown', 'store-abilities' ),
 							timeAgo( item.created_ts )
 						) }
 						{ isPending && ` · ${ expiresIn( item.expires_ts ) }` }
 					</span>
 				</div>
-				{ ! isPending && <span className={ `sa-status is-${ 'approved' === item.status ? 'ok' : 'denied' }` }>{ item.status }</span> }
+				{ ! isPending && (
+					<span
+						className={ `sa-status is-${
+							'approved' === item.status ? 'ok' : 'denied'
+						}` }
+					>
+						{ item.status }
+					</span>
+				) }
 			</CardHeader>
 			<CardBody>
 				<ErrorNotice error={ error } />
@@ -81,7 +103,10 @@ function Request( { item, onDecided } ) {
 				{ guardrails.length > 0 && (
 					<ul className="sa-guardrails">
 						{ guardrails.map( ( g ) => (
-							<li key={ g.rule } className={ g.ok ? 'is-ok' : 'is-fail' }>
+							<li
+								key={ g.rule }
+								className={ g.ok ? 'is-ok' : 'is-fail' }
+							>
 								{ g.message }
 							</li>
 						) ) }
@@ -90,7 +115,10 @@ function Request( { item, onDecided } ) {
 
 				{ preview.reason && (
 					<p className="sa-reason">
-						<strong>{ __( 'Agent\'s reason:', 'store-abilities' ) }</strong> “{ preview.reason }”
+						<strong>
+							{ __( "Agent's reason:", 'store-abilities' ) }
+						</strong>{ ' ' }
+						“{ preview.reason }”
 					</p>
 				) }
 
@@ -101,21 +129,39 @@ function Request( { item, onDecided } ) {
 							__next40pxDefaultSize
 							label={ __( 'Note (optional)', 'store-abilities' ) }
 							hideLabelFromVision
-							placeholder={ __( 'Note (optional)', 'store-abilities' ) }
+							placeholder={ __(
+								'Note (optional)',
+								'store-abilities'
+							) }
 							value={ note }
 							onChange={ setNote }
 						/>
-						<Button variant="primary" isBusy={ 'approve' === busy } disabled={ !! busy } onClick={ () => decide( 'approve' ) }>
+						<Button
+							variant="primary"
+							isBusy={ 'approve' === busy }
+							disabled={ !! busy }
+							onClick={ () => decide( 'approve' ) }
+						>
 							{ 'shop_coupon' === item.object_type
 								? __( 'Approve & publish', 'store-abilities' )
 								: __( 'Approve & run', 'store-abilities' ) }
 						</Button>
 						{ item.edit_url && (
-							<Button variant="secondary" href={ item.edit_url } target="_blank">
+							<Button
+								variant="secondary"
+								href={ item.edit_url }
+								target="_blank"
+							>
 								{ __( 'Edit draft', 'store-abilities' ) }
 							</Button>
 						) }
-						<Button variant="secondary" isDestructive isBusy={ 'reject' === busy } disabled={ !! busy } onClick={ () => decide( 'reject' ) }>
+						<Button
+							variant="secondary"
+							isDestructive
+							isBusy={ 'reject' === busy }
+							disabled={ !! busy }
+							onClick={ () => decide( 'reject' ) }
+						>
 							{ __( 'Reject', 'store-abilities' ) }
 						</Button>
 					</div>
@@ -133,7 +179,10 @@ function Request( { item, onDecided } ) {
 
 export default function Approvals( { onCountChange } ) {
 	const [ status, setStatus ] = useState( 'pending' );
-	const { data, error, loading, reload } = useResource( () => get( '/approvals', { status } ), [ status ] );
+	const { data, error, loading, reload } = useResource(
+		() => get( '/approvals', { status } ),
+		[ status ]
+	);
 
 	const decided = async () => {
 		await reload();
@@ -150,10 +199,22 @@ export default function Approvals( { onCountChange } ) {
 					value={ status }
 					onChange={ setStatus }
 					options={ [
-						{ label: __( 'Pending', 'store-abilities' ), value: 'pending' },
-						{ label: __( 'Approved', 'store-abilities' ), value: 'approved' },
-						{ label: __( 'Rejected', 'store-abilities' ), value: 'rejected' },
-						{ label: __( 'Expired', 'store-abilities' ), value: 'expired' },
+						{
+							label: __( 'Pending', 'store-abilities' ),
+							value: 'pending',
+						},
+						{
+							label: __( 'Approved', 'store-abilities' ),
+							value: 'approved',
+						},
+						{
+							label: __( 'Rejected', 'store-abilities' ),
+							value: 'rejected',
+						},
+						{
+							label: __( 'Expired', 'store-abilities' ),
+							value: 'expired',
+						},
 						{ label: __( 'All', 'store-abilities' ), value: 'all' },
 					] }
 				/>
@@ -163,7 +224,10 @@ export default function Approvals( { onCountChange } ) {
 			{ data && ! data.length && (
 				<Notice status="info" isDismissible={ false }>
 					{ 'pending' === status
-						? __( 'Nothing is waiting for approval.', 'store-abilities' )
+						? __(
+								'Nothing is waiting for approval.',
+								'store-abilities'
+						  )
 						: __( 'No requests.', 'store-abilities' ) }
 				</Notice>
 			) }

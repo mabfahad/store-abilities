@@ -1,7 +1,13 @@
 /**
  * Connect wizard: agent user → application password → client config → first call.
  */
-import { Button, ExternalLink, Modal, Notice, Spinner } from '@wordpress/components';
+import {
+	Button,
+	ExternalLink,
+	Modal,
+	Notice,
+	Spinner,
+} from '@wordpress/components';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -21,9 +27,9 @@ const CLIENTS = [
 /**
  * Builds the config text for a client.
  *
- * @param {string} client   Client ID.
- * @param {Object} creds    { username, password, endpoint }.
- * @param {string} server   Server name in the client.
+ * @param {string} client Client ID.
+ * @param {Object} creds  { username, password, endpoint }.
+ * @param {string} server Server name in the client.
  */
 export function clientConfig( client, creds, server ) {
 	const env = {
@@ -44,20 +50,45 @@ export function clientConfig( client, creds, server ) {
 		case 'http':
 			return [
 				`POST ${ creds.endpoint }`,
-				`Authorization: Basic ${ window.btoa( `${ creds.username }:${ creds.password.replace( / /g, '' ) }` ) }`,
+				`Authorization: Basic ${ window.btoa(
+					`${ creds.username }:${ creds.password.replace(
+						/ /g,
+						''
+					) }`
+				) }`,
 				'Content-Type: application/json',
 			].join( '\n' );
 		default:
-			return JSON.stringify( { mcpServers: { [ server ]: stdio } }, null, 2 );
+			return JSON.stringify(
+				{ mcpServers: { [ server ]: stdio } },
+				null,
+				2
+			);
 	}
 }
 
 const INSTRUCTIONS = {
-	'claude-desktop': __( 'Open Claude Desktop → Settings → Developer → Edit config, paste this, then restart Claude.', 'store-abilities' ),
+	'claude-desktop': __(
+		'Open Claude Desktop → Settings → Developer → Edit config, paste this, then restart Claude.',
+		'store-abilities'
+	),
 	'claude-code': __( 'Run this in a terminal.', 'store-abilities' ),
-	cursor: __( 'Cursor: add this to .cursor/mcp.json. VS Code: add it to .vscode/mcp.json, renaming "mcpServers" to "servers".', 'store-abilities' ),
-	http: __( 'For clients that speak MCP over HTTP directly: send JSON-RPC requests to this endpoint with these headers.', 'store-abilities' ),
+	cursor: __(
+		'Cursor: add this to .cursor/mcp.json. VS Code: add it to .vscode/mcp.json, renaming "mcpServers" to "servers".',
+		'store-abilities'
+	),
+	http: __(
+		'For clients that speak MCP over HTTP directly: send JSON-RPC requests to this endpoint with these headers.',
+		'store-abilities'
+	),
 };
+
+function stepClass( index, step ) {
+	if ( index < step ) {
+		return 'is-done';
+	}
+	return index === step ? 'is-current' : '';
+}
 
 function Steps( { step } ) {
 	const labels = [
@@ -69,7 +100,7 @@ function Steps( { step } ) {
 	return (
 		<ol className="sa-steps">
 			{ labels.map( ( label, i ) => (
-				<li key={ label } className={ i < step ? 'is-done' : i === step ? 'is-current' : '' }>
+				<li key={ label } className={ stepClass( i, step ) }>
 					{ i + 1 } · { label } { i < step && '✓' }
 				</li>
 			) ) }
@@ -88,7 +119,9 @@ export default function Connect( { onClose } ) {
 	const startedAt = useRef( Math.floor( Date.now() / 1000 ) );
 
 	const refresh = () =>
-		get( '/connect', { since: startedAt.current } ).then( setStatus ).catch( setError );
+		get( '/connect', { since: startedAt.current } )
+			.then( setStatus )
+			.catch( setError );
 
 	useEffect( () => {
 		refresh();
@@ -105,7 +138,11 @@ export default function Connect( { onClose } ) {
 
 	if ( ! status ) {
 		return (
-			<Modal title={ __( 'Connect an AI client', 'store-abilities' ) } onRequestClose={ onClose } size="large">
+			<Modal
+				title={ __( 'Connect an AI client', 'store-abilities' ) }
+				onRequestClose={ onClose }
+				size="large"
+			>
 				{ error ? <ErrorNotice error={ error } /> : <Loading /> }
 			</Modal>
 		);
@@ -123,7 +160,11 @@ export default function Connect( { onClose } ) {
 		setBusy( true );
 		setError( null );
 		try {
-			setCreds( await post( '/connect/password', { client: CLIENTS.find( ( c ) => c.id === client )?.label } ) );
+			setCreds(
+				await post( '/connect/password', {
+					client: CLIENTS.find( ( c ) => c.id === client )?.label,
+				} )
+			);
 			await refresh();
 		} catch ( e ) {
 			setError( e );
@@ -155,19 +196,32 @@ export default function Connect( { onClose } ) {
 	};
 
 	return (
-		<Modal title={ __( 'Connect an AI client', 'store-abilities' ) } onRequestClose={ onClose } size="large" className="sa-connect">
+		<Modal
+			title={ __( 'Connect an AI client', 'store-abilities' ) }
+			onRequestClose={ onClose }
+			size="large"
+			className="sa-connect"
+		>
 			<Steps step={ step } />
 			<ErrorNotice error={ error } />
 
 			{ ! status.app_passwords_enabled && (
 				<Notice status="error" isDismissible={ false }>
-					{ __( 'Application passwords are not available on this site. WordPress only allows them over HTTPS, or on development sites where WP_ENVIRONMENT_TYPE is set to "local" in wp-config.php.', 'store-abilities' ) }
+					{ __(
+						'Application passwords are not available on this site. WordPress only allows them over HTTPS, or on development sites where WP_ENVIRONMENT_TYPE is set to "local" in wp-config.php.',
+						'store-abilities'
+					) }
 				</Notice>
 			) }
 			{ ! status.mcp_adapter && (
 				<Notice status="warning" isDismissible={ false }>
-					{ __( 'The WordPress MCP Adapter plugin is not active, so AI clients cannot reach the abilities over MCP yet. Install and activate it, then come back.', 'store-abilities' ) }{ ' ' }
-					<ExternalLink href="https://github.com/WordPress/mcp-adapter">{ __( 'MCP Adapter', 'store-abilities' ) }</ExternalLink>
+					{ __(
+						'The WordPress MCP Adapter plugin is not active, so AI clients cannot reach the abilities over MCP yet. Install and activate it, then come back.',
+						'store-abilities'
+					) }{ ' ' }
+					<ExternalLink href="https://github.com/WordPress/mcp-adapter">
+						{ __( 'MCP Adapter', 'store-abilities' ) }
+					</ExternalLink>
 				</Notice>
 			) }
 
@@ -177,20 +231,45 @@ export default function Connect( { onClose } ) {
 						{ status.agent
 							? sprintf(
 									/* translators: %s: user login */
-									__( 'Your AI client will connect as the user %s. It can read store reports and ask for changes, but cannot change anything without your approval, and cannot sign in to the dashboard.', 'store-abilities' ),
+									__(
+										'Your AI client will connect as the user %s. It can read store reports and ask for changes, but cannot change anything without your approval, and cannot sign in to the dashboard.',
+										'store-abilities'
+									),
 									status.agent.login
 							  )
-							: __( 'Your AI client will connect as a new user, "ai-agent", with a restricted AI Agent role. It can read store reports and ask for changes, but cannot change anything without your approval, and cannot sign in to the dashboard.', 'store-abilities' ) }
+							: __(
+									'Your AI client will connect as a new user, "ai-agent", with a restricted AI Agent role. It can read store reports and ask for changes, but cannot change anything without your approval, and cannot sign in to the dashboard.',
+									'store-abilities'
+							  ) }
 					</p>
 					<p className="sa-client-picker">
 						{ CLIENTS.map( ( c ) => (
-							<Button key={ c.id } variant={ client === c.id ? 'primary' : 'secondary' } onClick={ () => setClient( c.id ) }>
+							<Button
+								key={ c.id }
+								variant={
+									client === c.id ? 'primary' : 'secondary'
+								}
+								onClick={ () => setClient( c.id ) }
+							>
 								{ c.label }
 							</Button>
 						) ) }
 					</p>
-					<Button variant="primary" onClick={ createPassword } isBusy={ busy } disabled={ busy || ! status.app_passwords_enabled }>
-						{ status.agent ? __( 'Create a password for this client', 'store-abilities' ) : __( 'Create the agent user and a password', 'store-abilities' ) }
+					<Button
+						variant="primary"
+						onClick={ createPassword }
+						isBusy={ busy }
+						disabled={ busy || ! status.app_passwords_enabled }
+					>
+						{ status.agent
+							? __(
+									'Create a password for this client',
+									'store-abilities'
+							  )
+							: __(
+									'Create the agent user and a password',
+									'store-abilities'
+							  ) }
 					</Button>
 				</div>
 			) }
@@ -200,7 +279,13 @@ export default function Connect( { onClose } ) {
 					<h3>{ __( 'Choose your client', 'store-abilities' ) }</h3>
 					<p className="sa-client-picker">
 						{ CLIENTS.map( ( c ) => (
-							<Button key={ c.id } variant={ client === c.id ? 'primary' : 'secondary' } onClick={ () => setClient( c.id ) }>
+							<Button
+								key={ c.id }
+								variant={
+									client === c.id ? 'primary' : 'secondary'
+								}
+								onClick={ () => setClient( c.id ) }
+							>
 								{ c.label }
 							</Button>
 						) ) }
@@ -209,10 +294,15 @@ export default function Connect( { onClose } ) {
 					<pre className="sa-config">{ config }</pre>
 					<p>
 						<Button variant="primary" onClick={ copy }>
-							{ copied ? __( 'Copied', 'store-abilities' ) : __( 'Copy config', 'store-abilities' ) }
+							{ copied
+								? __( 'Copied', 'store-abilities' )
+								: __( 'Copy config', 'store-abilities' ) }
 						</Button>{ ' ' }
 						<span className="sa-muted">
-							{ __( 'The password is shown only once. Requires Node.js 22+ for the npx proxy.', 'store-abilities' ) }
+							{ __(
+								'The password is shown only once. Requires Node.js 22+ for the npx proxy.',
+								'store-abilities'
+							) }
 						</span>
 					</p>
 				</div>
@@ -224,7 +314,10 @@ export default function Connect( { onClose } ) {
 						<Notice status="success" isDismissible={ false }>
 							{ sprintf(
 								/* translators: 1: ability, 2: client */
-								__( 'Connected! First call: %1$s from %2$s.', 'store-abilities' ),
+								__(
+									'Connected! First call: %1$s from %2$s.',
+									'store-abilities'
+								),
 								status.first_call.ability,
 								clientName( status.first_call.client )
 							) }
@@ -232,16 +325,42 @@ export default function Connect( { onClose } ) {
 					) : (
 						<p>
 							<Spinner />{ ' ' }
-							{ __( 'Waiting for the first call from your client… Ask it: “List the store abilities you can use.”', 'store-abilities' ) }
+							{ __(
+								'Waiting for the first call from your client… Ask it: “List the store abilities you can use.”',
+								'store-abilities'
+							) }
 						</p>
 					) }
-					<Button variant="secondary" onClick={ runTest } isBusy={ test?.running } disabled={ test?.running }>
+					<Button
+						variant="secondary"
+						onClick={ runTest }
+						isBusy={ test?.running }
+						disabled={ test?.running }
+					>
 						{ __( 'Run server-side test', 'store-abilities' ) }
 					</Button>
 					{ test && ! test.running && (
-						<Notice status={ test.ok ? 'success' : 'error' } isDismissible={ false }>
-							{ test.ok ? __( 'The agent user can run abilities: ', 'store-abilities' ) : __( 'Test failed: ', 'store-abilities' ) }
-							{ test.message }
+						<Notice
+							status={ test.ok ? 'success' : 'error' }
+							isDismissible={ false }
+						>
+							{ test.ok
+								? sprintf(
+										/* translators: %s: test result message */
+										__(
+											'The agent user can run abilities: %s',
+											'store-abilities'
+										),
+										test.message
+								  )
+								: sprintf(
+										/* translators: %s: error message */
+										__(
+											'Test failed: %s',
+											'store-abilities'
+										),
+										test.message
+								  ) }
 						</Notice>
 					) }
 				</div>
@@ -255,7 +374,9 @@ export default function Connect( { onClose } ) {
 							<tr>
 								<th>{ __( 'Name', 'store-abilities' ) }</th>
 								<th>{ __( 'Created', 'store-abilities' ) }</th>
-								<th>{ __( 'Last used', 'store-abilities' ) }</th>
+								<th>
+									{ __( 'Last used', 'store-abilities' ) }
+								</th>
 								<th />
 							</tr>
 						</thead>
@@ -264,10 +385,21 @@ export default function Connect( { onClose } ) {
 								<tr key={ p.uuid }>
 									<td>{ p.name }</td>
 									<td>{ dateTime( p.created ) }</td>
-									<td>{ p.last_used ? dateTime( p.last_used ) : __( 'never', 'store-abilities' ) }</td>
 									<td>
-										<Button variant="link" isDestructive onClick={ () => revoke( p.uuid ) }>
-											{ __( 'Revoke', 'store-abilities' ) }
+										{ p.last_used
+											? dateTime( p.last_used )
+											: __( 'never', 'store-abilities' ) }
+									</td>
+									<td>
+										<Button
+											variant="link"
+											isDestructive
+											onClick={ () => revoke( p.uuid ) }
+										>
+											{ __(
+												'Revoke',
+												'store-abilities'
+											) }
 										</Button>
 									</td>
 								</tr>

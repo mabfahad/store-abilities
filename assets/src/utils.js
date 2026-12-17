@@ -19,17 +19,26 @@ export function timeAgo( ts, now = Date.now() / 1000 ) {
 	}
 	if ( s < 3600 ) {
 		const m = Math.round( s / 60 );
-		/* translators: %d: minutes */
-		return sprintf( _n( '%d min ago', '%d min ago', m, 'store-abilities' ), m );
+		return sprintf(
+			/* translators: %d: minutes */
+			_n( '%d min ago', '%d min ago', m, 'store-abilities' ),
+			m
+		);
 	}
 	if ( s < 86400 ) {
 		const h = Math.round( s / 3600 );
-		/* translators: %d: hours */
-		return sprintf( _n( '%d h ago', '%d h ago', h, 'store-abilities' ), h );
+		return sprintf(
+			/* translators: %d: hours */
+			_n( '%d h ago', '%d h ago', h, 'store-abilities' ),
+			h
+		);
 	}
 	const d = Math.round( s / 86400 );
-	/* translators: %d: days */
-	return sprintf( _n( '%d day ago', '%d days ago', d, 'store-abilities' ), d );
+	return sprintf(
+		/* translators: %d: days */
+		_n( '%d day ago', '%d days ago', d, 'store-abilities' ),
+		d
+	);
 }
 
 /**
