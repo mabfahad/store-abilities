@@ -72,6 +72,7 @@ final class Plugin {
 			return;
 		}
 
+		Installer::maybe_upgrade();
 		Abilities\Registry::init();
 		Diagnostics\MailFailureRecorder::init();
 
@@ -110,6 +111,7 @@ final class Plugin {
 	 * Activation hook.
 	 */
 	public static function activate(): void {
+		Installer::install();
 		update_option( 'store_abilities_version', STORE_ABILITIES_VERSION, false );
 	}
 
