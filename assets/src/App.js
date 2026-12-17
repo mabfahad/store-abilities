@@ -5,6 +5,8 @@ import { TabPanel } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
+import Abilities from './screens/Abilities';
+import Activity from './screens/Activity';
 import Overview from './screens/Overview';
 
 const config = window.storeAbilities || {};
@@ -44,6 +46,10 @@ export default function App() {
 									onPausedChange={ setPaused }
 								/>
 							);
+						case 'abilities':
+							return <Abilities />;
+						case 'activity':
+							return <Activity abilities={ config.abilities || [] } />;
 						default:
 							return <p>{ __( 'Coming soon.', 'store-abilities' ) }</p>;
 					}

@@ -111,3 +111,142 @@
 	height: 8px;
 	min-width: 4px;
 }
+
+.sa-filters {
+	align-items: flex-end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 12px;
+
+	.components-search-control {
+		min-width: 220px;
+	}
+
+	&__spacer {
+		flex: 1;
+	}
+}
+
+.sa-muted {
+	color: #646970;
+}
+
+.sa-pill {
+	border-radius: 3px;
+	display: inline-block;
+	font-size: 12px;
+	padding: 1px 8px;
+
+	&.is-ours {
+		background: #f0f0f1;
+	}
+
+	&.is-core {
+		background: #e5f0fa;
+		color: #135e96;
+	}
+
+	&.is-read {
+		background: #edfaef;
+		color: #00701a;
+	}
+
+	&.is-write {
+		background: #fcf0e3;
+		color: #8a4b00;
+	}
+}
+
+.sa-destructive {
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.sa-abilities-table {
+	th.toggle,
+	td.toggle {
+		width: 48px;
+	}
+
+	th.limit,
+	td.limit {
+		width: 110px;
+	}
+
+	tr.is-off td:not(.toggle) {
+		opacity: 0.6;
+	}
+}
+
+.sa-status {
+	&::before {
+		border-radius: 50%;
+		content: "";
+		display: inline-block;
+		height: 8px;
+		margin-right: 6px;
+		width: 8px;
+	}
+
+	&.is-ok::before {
+		background: #00a32a;
+	}
+
+	&.is-pending::before {
+		background: #dba617;
+	}
+
+	&.is-denied::before,
+	&.is-error::before {
+		background: #d63638;
+	}
+}
+
+.sa-activity-table tr.is-clickable {
+	cursor: pointer;
+
+	&:hover td {
+		background: #f6f7f7;
+	}
+}
+
+.sa-truncate {
+	max-width: 280px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sa-pager {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+	justify-content: flex-end;
+	margin-top: 12px;
+}
+
+.sa-detail {
+	display: grid;
+	gap: 8px 16px;
+	grid-template-columns: max-content 1fr;
+	margin: 0;
+
+	dt {
+		color: #50575e;
+		font-weight: 600;
+	}
+
+	dd {
+		margin: 0;
+	}
+
+	pre {
+		background: #f6f7f7;
+		margin: 0;
+		max-height: 320px;
+		overflow: auto;
+		padding: 8px;
+		white-space: pre-wrap;
+	}
+}

@@ -101,10 +101,27 @@ final class Page {
 					'siteName'   => get_bloginfo( 'name' ),
 					'usersUrl'   => admin_url( 'users.php' ),
 					'logsUrl'    => admin_url( 'admin.php?page=wc-status&tab=logs' ),
+					'abilities'  => self::managed_ability_names(),
 				)
 			) . ';',
 			'before'
 		);
+	}
+
+	/**
+	 * Names of managed abilities, for filters.
+	 *
+	 * @return string[]
+	 */
+	private static function managed_ability_names(): array {
+		$names = array();
+		foreach ( wp_get_abilities() as $ability ) {
+			if ( \StoreAbilities\Governance\Gate::manages( $ability->get_name() ) ) {
+				$names[] = $ability->get_name();
+			}
+		}
+		sort( $names );
+		return $names;
 	}
 
 	/**
