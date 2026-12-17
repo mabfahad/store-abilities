@@ -48,6 +48,7 @@ final class Registry {
 				CouponInsights::class,
 				StoreHealth::class,
 				OrderDiagnose::class,
+				FailedOrdersScan::class,
 			);
 
 			/**

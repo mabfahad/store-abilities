@@ -131,3 +131,28 @@ Output: `summary`, `order`, `timezone`, `timeline[]` (`at`, `event`, `source`, `
 `untrusted` (`customer_note`, `evidence` keyed by ref).
 
 See [diagnostics.md](diagnostics.md) for the evidence sources and rules.
+
+## `store-abilities/failed-orders-scan`
+
+"Are payments failing more than usual?" Groups failed and pending-payment orders in a window by
+gateway and reason, and compares each group with the previous window of the same length.
+
+| Input | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `since`, `until` | `YYYY-MM-DD` | | Inclusive window; both required. Override `period`. |
+| `period` | enum | `last_7_days` | Same values as sales-summary. |
+| `include_pending` | boolean | `true` | Include pending-payment orders. |
+
+Output: `summary`, `range`, `previous`, `totals` (`failed`, `pending`, `previous_total`,
+`change_pct`, `all_orders`, `failure_rate_pct`), `groups[]` (`gateway`, `reason`, `label`,
+`count`, `previous_count`, `change`, up to 5 `sample_order_ids`), `truncated`, and `untrusted`
+(one example note per group).
+
+- Reasons come from `FailureClassifier`, which reads only the order notes (fast enough for
+  hundreds of orders): decline codes, `unpaid_timeout`, `payment_error`, or `awaiting_payment`
+  when no note explains it. Use `order-diagnose` on a sample order for the full picture.
+- "Order status changed from … to …" sentences are ignored when classifying; status names like
+  "Pending payment" are not evidence.
+- Pending orders younger than the hold-stock time (at least one hour) are skipped.
+- Groups that dropped to zero are included with `count: 0`.
+- At most 500 orders are examined per window; `truncated` says when there were more.
