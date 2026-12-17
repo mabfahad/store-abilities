@@ -144,3 +144,23 @@ The agent connects as its own user, never as an administrator.
 - **Personal data erasure** (Tools > Erase Personal Data): deletes the user's audit rows and
   removes their user ID from approvals they requested or decided.
 - A suggested paragraph is added to the privacy policy guide (Settings > Privacy).
+
+## Approval queue
+
+No write runs without a human decision.
+
+- **Managed write abilities without their own flow** (for example `woocommerce/order-update-status`)
+  are held by the Guard: the validated input is stored in `sa_approvals` and the agent receives
+  `store_abilities_approval_pending` (HTTP 202) with the request ID, plus an instruction to tell
+  the user and not retry. The audit log records the call as `pending`.
+- **Approving** replays the stored input through the ability's original execute callback, as the
+  approving user, and logs the result. A request can be decided once
+  (`store_abilities_approval_closed` afterwards).
+- **Our own write abilities** (`coupon-create`) set `meta.store_abilities.self_approval` and run a
+  draft-then-publish flow instead: they create a draft, queue it, and register approve/discard
+  handlers through `store_abilities_approval_handlers`.
+- **Expiry**: requests expire after `approval_expiry_hours` (default 24). An hourly Action
+  Scheduler job (`store_abilities_expire_approvals`) marks them `expired` and discards drafts;
+  listing or deciding requests also expires overdue ones first.
+
+Actions: `store_abilities_approval_created`, `store_abilities_approval_decided`.

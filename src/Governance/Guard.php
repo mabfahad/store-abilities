@@ -20,6 +20,20 @@ defined( 'ABSPATH' ) || exit;
 final class Guard {
 
 	/**
+	 * Original execute callbacks, for replaying approved requests.
+	 *
+	 * @var array<string, callable>
+	 */
+	private static array $originals = array();
+
+	/**
+	 * Abilities that run their own draft-then-approve flow (they are not held by the Guard).
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $self_approving = array();
+
+	/**
 	 * Attaches the registration filter. Must run before `wp_abilities_api_init`.
 	 */
 	public static function init(): void {
@@ -43,6 +57,11 @@ final class Guard {
 		$original_permission = $args['permission_callback'] ?? null;
 		$required_caps       = (array) ( $args['required_capabilities'] ?? array() );
 		$original_execute    = $args['execute_callback'];
+
+		self::$originals[ $name ] = $original_execute;
+		if ( ! empty( $args['meta']['store_abilities']['self_approval'] ) ) {
+			self::$self_approving[ $name ] = true;
+		}
 
 		// Core checks required_capabilities before the permission callback, which would skip our
 		// logging. Check them ourselves instead.
@@ -79,7 +98,7 @@ final class Guard {
 	}
 
 	/**
-	 * Runs a governed call: runtime checks, rate limit, execute, audit, redact.
+	 * Runs a governed call: runtime checks, rate limit, approval hold, execute, audit, redact.
 	 *
 	 * @param string   $name     Ability name.
 	 * @param callable $execute  Original execute callback.
@@ -101,16 +120,63 @@ final class Guard {
 		}
 
 		$start = hrtime( true );
-		try {
-			$result = call_user_func( $execute, $input );
-		} catch ( Throwable $e ) {
-			$result = new WP_Error( 'store_abilities_exception', $e->getMessage() );
-		}
-		$ms = (int) round( ( hrtime( true ) - $start ) / 1e6 );
 
-		AuditLog::record( $name, $input, $result, $ms );
+		if ( Gate::requires_approval( $name ) && empty( self::$self_approving[ $name ] ) ) {
+			$held = ApprovalQueue::hold( $name, $input );
+			AuditLog::record( $name, $input, $held, self::elapsed_ms( $start ), AuditLog::STATUS_PENDING );
+			return $held;
+		}
+
+		$result = self::call( $execute, $input );
+		$status = is_array( $result ) && 'pending_approval' === ( $result['status'] ?? '' ) ? AuditLog::STATUS_PENDING : '';
+		AuditLog::record( $name, $input, $result, self::elapsed_ms( $start ), $status );
 
 		return is_wp_error( $result ) ? $result : Redactor::apply( $name, $result );
+	}
+
+	/**
+	 * Carries out an approved request for an ability without its own approval handler.
+	 * Runs as the approving user and is written to the audit log.
+	 *
+	 * @param string $name  Ability name.
+	 * @param mixed  $input Stored input.
+	 * @return mixed
+	 */
+	public static function run_approved( string $name, $input ) {
+		if ( ! isset( self::$originals[ $name ] ) ) {
+			wp_get_ability( $name ); // Make sure abilities are registered (and wrapped).
+		}
+		if ( ! isset( self::$originals[ $name ] ) ) {
+			return new WP_Error( 'store_abilities_ability_missing', sprintf( 'The ability %s is no longer registered, so the request cannot be carried out.', $name ), array( 'status' => 410 ) );
+		}
+		$start  = hrtime( true );
+		$result = self::call( self::$originals[ $name ], $input );
+		AuditLog::record( $name, $input, $result, self::elapsed_ms( $start ) );
+		return $result;
+	}
+
+	/**
+	 * Calls a callback, turning exceptions into WP_Error.
+	 *
+	 * @param callable $callback Callback.
+	 * @param mixed    $input    Input.
+	 * @return mixed
+	 */
+	private static function call( callable $callback, $input ) {
+		try {
+			return call_user_func( $callback, $input );
+		} catch ( Throwable $e ) {
+			return new WP_Error( 'store_abilities_exception', $e->getMessage() );
+		}
+	}
+
+	/**
+	 * Milliseconds since an hrtime() start.
+	 *
+	 * @param int|float $start Start.
+	 */
+	private static function elapsed_ms( $start ): int {
+		return (int) round( ( hrtime( true ) - $start ) / 1e6 );
 	}
 
 	/**

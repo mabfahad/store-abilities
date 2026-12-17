@@ -77,6 +77,7 @@ final class Plugin {
 		Governance\AgentRole::init();
 		Governance\Maintenance::init();
 		Governance\Privacy::init();
+		Governance\ApprovalQueue::init();
 		Abilities\Registry::init();
 		Diagnostics\MailFailureRecorder::init();
 
@@ -125,5 +126,6 @@ final class Plugin {
 	 */
 	public static function deactivate(): void {
 		Governance\Maintenance::unschedule();
+		Governance\ApprovalQueue::unschedule();
 	}
 }
