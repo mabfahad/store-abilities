@@ -52,3 +52,23 @@ Created on activation, and upgraded automatically when `Installer::DB_VERSION` c
 `payload_json`, `preview_json`, `object_type`, `object_id`, `status`
 (`pending` / `approved` / `rejected` / `expired`), `decided_by`, `decided_at`, `note`.
 `requested_by` is an addition to the plan, so the queue can show who asked.
+
+## Redactor
+
+`StoreAbilities\Governance\Redactor` masks personal data in every managed ability's output (ours
+and WooCommerce's), and in the input stored in the audit log. It only changes string values and
+keeps them strings, so redacted output still validates against the ability's output schema.
+
+| Data | Matched by | `partial` (default) | `strict` |
+| --- | --- | --- | --- |
+| Email | keys containing `email`, any email in free text | `a***@g***.com` | same |
+| Phone | keys `phone`, `mobile`, `tel`; `+`-prefixed numbers in free text | `***78` | same |
+| Street address | keys `address`, `address_1`, `address_2`, `street`, … | `1***` | same |
+| IP address | keys `ip`, `ip_address`, `customer_ip` | `192.168.x.x` | same |
+| Names | `first_name`, `last_name`, `customer_name`, … | unchanged | `Alice S.` / `S.` |
+| Postcode | keys containing `postcode` or `zip` | unchanged | `2***` |
+
+`off` returns output unchanged. Input written to the audit log is always redacted at least at
+`partial`. Card data is never read by any ability.
+
+The `store_abilities_redacted_result` filter receives the redacted and the original result.
