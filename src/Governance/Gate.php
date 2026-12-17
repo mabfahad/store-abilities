@@ -107,7 +107,14 @@ final class Gate {
 	 */
 	public static function check_access( string $name ) {
 		if ( ! self::user_may_use() ) {
-			return new WP_Error( 'store_abilities_forbidden', 'This user is not allowed to use store abilities.', array( 'status' => 403 ) );
+			return new WP_Error(
+				'store_abilities_forbidden',
+				'This user is not allowed to use store abilities.',
+				array(
+					'status'  => 403,
+					'ability' => $name,
+				)
+			);
 		}
 		return true;
 	}

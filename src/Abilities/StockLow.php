@@ -22,14 +22,23 @@ final class StockLow extends AbstractAbility {
 	/** Days of sales used to compute velocity. */
 	private const VELOCITY_DAYS = 30;
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'stock-low';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Low-stock products', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Lists products and variations at or below their low-stock threshold, plus out-of-stock and '
 			. 'backordered items, with 30-day sales velocity (units/day) and estimated days of stock left. '
@@ -37,6 +46,9 @@ final class StockLow extends AbstractAbility {
 			. '"what should I reorder?". Not for single-product lookups or price questions.';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -57,6 +69,9 @@ final class StockLow extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -73,21 +88,21 @@ final class StockLow extends AbstractAbility {
 					'items' => array(
 						'type'       => 'object',
 						'properties' => array(
-							'id'           => array( 'type' => 'integer' ),
-							'parent_id'    => array( 'type' => 'integer' ),
-							'sku'          => array( 'type' => 'string' ),
-							'name'         => array( 'type' => 'string' ),
-							'status'       => array(
+							'id'        => array( 'type' => 'integer' ),
+							'parent_id' => array( 'type' => 'integer' ),
+							'sku'       => array( 'type' => 'string' ),
+							'name'      => array( 'type' => 'string' ),
+							'status'    => array(
 								'type' => 'string',
 								'enum' => array( 'low_stock', 'out_of_stock', 'on_backorder' ),
 							),
-							'stock'        => array( 'type' => array( 'integer', 'null' ) ),
-							'threshold'    => array( 'type' => 'integer' ),
-							'velocity'     => array(
+							'stock'     => array( 'type' => array( 'integer', 'null' ) ),
+							'threshold' => array( 'type' => 'integer' ),
+							'velocity'  => array(
 								'type'        => 'number',
 								'description' => 'Units sold per day over the last 30 days.',
 							),
-							'days_left'    => array(
+							'days_left' => array(
 								'type'        => array( 'number', 'null' ),
 								'description' => 'Estimated days until stock runs out. Null when there were no recent sales or stock is not tracked.',
 							),
@@ -100,6 +115,11 @@ final class StockLow extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		global $wpdb;
 
@@ -260,7 +280,7 @@ final class StockLow extends AbstractAbility {
 			$counts['out_of_stock'],
 			$counts['on_backorder']
 		);
-		$first = $items[0] ?? null;
+		$first   = $items[0] ?? null;
 		if ( $first && null !== $first['days_left'] ) {
 			$summary .= sprintf( ' Most urgent: %s (%s days left).', $first['name'], $first['days_left'] );
 		} elseif ( $first ) {

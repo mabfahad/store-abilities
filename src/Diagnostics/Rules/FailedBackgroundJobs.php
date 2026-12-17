@@ -20,10 +20,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class FailedBackgroundJobs implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'background_job_failed';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		global $wpdb;
 		$actions_table = $wpdb->prefix . 'actionscheduler_actions';
@@ -42,7 +50,7 @@ final class FailedBackgroundJobs implements Rule {
 			'{"0":' . $id . '}%',
 		);
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names only.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names only; $like holds six values.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT action_id, hook, status, scheduled_date_gmt, last_attempt_gmt FROM {$actions_table}

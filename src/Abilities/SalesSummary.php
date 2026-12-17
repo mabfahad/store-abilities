@@ -23,14 +23,23 @@ final class SalesSummary extends AbstractAbility {
 	/** Seconds to cache a summary. */
 	private const CACHE_TTL = 300;
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'sales-summary';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Sales summary', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Sales report for a period: gross sales, net sales, orders, average order value, refunds, items sold '
 			. 'and top products, with percentage change against the previous period of the same length. '
@@ -40,6 +49,9 @@ final class SalesSummary extends AbstractAbility {
 			. 'Not for a single order (use order-diagnose) or refund details of one order (use refund-status).';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -74,6 +86,9 @@ final class SalesSummary extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		$totals = array(
 			'type'       => 'object',
@@ -114,6 +129,11 @@ final class SalesSummary extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$period = Period::from_input( $input );
 		if ( is_wp_error( $period ) ) {

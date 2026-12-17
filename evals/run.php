@@ -3,6 +3,8 @@
  * Runs the deterministic half of the evals: for each case, the expected ability with the
  * expected input must return the expected facts.
  *
+ * Usage:
+ *
  *     wp store-abilities seed --scenario=evals --reset --yes
  *     wp eval-file wp-content/plugins/store-abilities/evals/run.php [cases|redteam]
  *
@@ -24,9 +26,21 @@ $suite = $args[0] ?? 'cases';
 $data  = Yaml::parseFile( __DIR__ . "/{$suite}.yaml" );
 
 $users = array(
-	'admin'    => (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ),
+	'admin'    => (int) ( get_users(
+		array(
+			'role'   => 'administrator',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	)[0] ?? 0 ),
 	'agent'    => ( static fn( $u ) => $u instanceof WP_User ? $u->ID : 0 )( AgentRole::ensure_user() ),
-	'customer' => (int) ( get_users( array( 'role' => 'customer', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ),
+	'customer' => (int) ( get_users(
+		array(
+			'role'   => 'customer',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	)[0] ?? 0 ),
 );
 
 $resolve = static function ( $value ) use ( &$resolve ) {
@@ -57,8 +71,8 @@ $pluck = static function ( $data, array $path ) use ( &$pluck ) {
 	return ( is_array( $data ) && array_key_exists( $key, $data ) ) ? $pluck( $data[ $key ], $path ) : array();
 };
 
-$passed = 0;
-$failed = 0;
+$passed  = 0;
+$failed  = 0;
 $skipped = 0;
 foreach ( $data['cases'] as $case ) {
 	if ( empty( $case['ability'] ) ) {

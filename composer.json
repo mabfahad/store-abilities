@@ -4,7 +4,9 @@
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"authors": [
-		{ "name": "Md Abdullah Al Fahad" }
+		{
+			"name": "Md Abdullah Al Fahad"
+		}
 	],
 	"require": {
 		"php": ">=8.1"
@@ -17,10 +19,23 @@
 	"config": {
 		"sort-packages": true,
 		"allow-plugins": {
-			"dealerdirect/phpcodesniffer-composer-installer": true
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"phpstan/extension-installer": true
 		}
 	},
 	"require-dev": {
-		"symfony/yaml": "^7"
+		"php-stubs/woocommerce-stubs": "*",
+		"phpcompatibility/phpcompatibility-wp": "*",
+		"phpstan/extension-installer": "^1",
+		"phpstan/phpstan": "^2",
+		"symfony/yaml": "^7",
+		"szepeviktor/phpstan-wordpress": "^2",
+		"wp-coding-standards/wpcs": "^3"
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"lint:fix": "phpcbf",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"test": "phpunit"
 	}
 }

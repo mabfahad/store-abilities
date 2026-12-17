@@ -21,10 +21,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class StatusMismatch implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'status_mismatch';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$changes = $context->notes_matching( '/status changed from .+? to [^.]+/i' );
 		if ( ! $changes ) {

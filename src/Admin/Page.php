@@ -94,14 +94,14 @@ final class Page {
 			'store-abilities-admin',
 			'window.storeAbilities = ' . wp_json_encode(
 				array(
-					'namespace'  => Controller::NAMESPACE,
-					'currency'   => get_woocommerce_currency(),
-					'paused'     => (bool) Settings::get( 'paused' ),
-					'pending'    => ApprovalQueue::count_pending(),
-					'siteName'   => get_bloginfo( 'name' ),
-					'usersUrl'   => admin_url( 'users.php' ),
-					'logsUrl'    => admin_url( 'admin.php?page=wc-status&tab=logs' ),
-					'abilities'  => self::managed_ability_names(),
+					'namespace' => Controller::NAMESPACE,
+					'currency'  => get_woocommerce_currency(),
+					'paused'    => (bool) Settings::get( 'paused' ),
+					'pending'   => ApprovalQueue::count_pending(),
+					'siteName'  => get_bloginfo( 'name' ),
+					'usersUrl'  => admin_url( 'users.php' ),
+					'logsUrl'   => admin_url( 'admin.php?page=wc-status&tab=logs' ),
+					'abilities' => self::managed_ability_names(),
 				)
 			) . ';',
 			'before'

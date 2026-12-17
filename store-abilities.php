@@ -27,24 +27,20 @@ define( 'STORE_ABILITIES_FILE', __FILE__ );
 define( 'STORE_ABILITIES_DIR', plugin_dir_path( __FILE__ ) );
 define( 'STORE_ABILITIES_URL', plugin_dir_url( __FILE__ ) );
 
-// Composer autoloader when available, otherwise a minimal PSR-4 fallback so a
-// plain checkout still runs without `composer install`.
-if ( is_readable( STORE_ABILITIES_DIR . 'vendor/autoload.php' ) ) {
-	require_once STORE_ABILITIES_DIR . 'vendor/autoload.php';
-} else {
-	spl_autoload_register(
-		static function ( string $class ): void {
-			$prefix = 'StoreAbilities\\';
-			if ( 0 !== strpos( $class, $prefix ) ) {
-				return;
-			}
-			$file = STORE_ABILITIES_DIR . 'src/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
-			if ( is_readable( $file ) ) {
-				require_once $file;
-			}
+// The plugin has no runtime dependencies, so a small PSR-4 loader is all it needs. Composer's
+// vendor/ holds dev tools only and is never loaded on a site.
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		$prefix = 'StoreAbilities\\';
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
 		}
-	);
-}
+		$file = STORE_ABILITIES_DIR . 'src/' . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
+	}
+);
 
 // Declare HPOS (custom order tables) compatibility.
 add_action(

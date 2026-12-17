@@ -20,14 +20,23 @@ defined( 'ABSPATH' ) || exit;
  */
 final class CouponInsights extends AbstractAbility {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'coupon-insights';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Coupon insights', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Explains one coupon: whether it can be used right now (status), its discount and restrictions, '
 			. 'how often it was used, the revenue of orders that used it, and configuration issues that commonly '
@@ -36,6 +45,9 @@ final class CouponInsights extends AbstractAbility {
 			. 'Needs the exact coupon code (case-insensitive). Not for creating coupons (use coupon-create).';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -51,6 +63,9 @@ final class CouponInsights extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -93,6 +108,11 @@ final class CouponInsights extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$code      = wc_format_coupon_code( (string) ( $input['code'] ?? '' ) );
 		$coupon_id = $code ? wc_get_coupon_id_by_code( $code ) : 0;
@@ -237,7 +257,11 @@ final class CouponInsights extends AbstractAbility {
 	private function issues( WC_Coupon $coupon, string $status, array $restrictions ): array {
 		$issues = array();
 		$add    = static function ( string $id, string $severity, string $detail ) use ( &$issues ): void {
-			$issues[] = compact( 'id', 'severity', 'detail' );
+			$issues[] = array(
+				'id'       => $id,
+				'severity' => $severity,
+				'detail'   => $detail,
+			);
 		};
 
 		switch ( $status ) {

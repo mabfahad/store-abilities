@@ -75,12 +75,12 @@ final class Context {
 	 * Known log sources per gateway ID.
 	 */
 	private const GATEWAY_LOG_SOURCES = array(
-		'stripe'               => array( 'woocommerce-gateway-stripe' ),
-		'woocommerce_payments' => array( 'woocommerce-payments' ),
-		'ppcp-gateway'         => array( 'woocommerce-paypal-payments' ),
+		'stripe'                   => array( 'woocommerce-gateway-stripe' ),
+		'woocommerce_payments'     => array( 'woocommerce-payments' ),
+		'ppcp-gateway'             => array( 'woocommerce-paypal-payments' ),
 		'ppcp-credit-card-gateway' => array( 'woocommerce-paypal-payments' ),
-		'paypal'               => array( 'paypal' ),
-		'square_credit_card'   => array( 'woocommerce-square' ),
+		'paypal'                   => array( 'paypal' ),
+		'square_credit_card'       => array( 'woocommerce-square' ),
 	);
 
 	/**
@@ -144,7 +144,13 @@ final class Context {
 	 * @param string $text   Raw text (goes to `untrusted`).
 	 */
 	public function attach( string $ref, int $ts, string $label, string $source, string $text = '' ): void {
-		$this->attached[ $ref ] = compact( 'ref', 'ts', 'label', 'source', 'text' );
+		$this->attached[ $ref ] = array(
+			'ref'    => $ref,
+			'ts'     => $ts,
+			'label'  => $label,
+			'source' => $source,
+			'text'   => $text,
+		);
 	}
 
 	/**

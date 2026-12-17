@@ -39,10 +39,18 @@ final class GatewayDeclined implements Rule {
 
 	private const PATTERN = '/card was declined|declined|insufficient[ _]funds|do_not_honor|expired[ _]card|incorrect[ _]cvc|authentication[ _]required|3D ?Secure|fraudulent|lost[ _]card|stolen[ _]card|card_velocity_exceeded|processing_error/i';
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'payment_declined';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$notes = $context->notes_matching( self::PATTERN );
 		$logs  = $context->logs_matching( self::PATTERN );

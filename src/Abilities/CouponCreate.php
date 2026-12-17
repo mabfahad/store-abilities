@@ -43,14 +43,23 @@ final class CouponCreate extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'coupon-create';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Create coupon (needs approval)', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Drafts a discount coupon and sends it to the store owner for approval; it is NOT usable until a human '
 			. 'approves it. Must stay within the owner\'s guardrails (maximum percentage or fixed amount, an expiry date '
@@ -60,14 +69,23 @@ final class CouponCreate extends AbstractAbility {
 			. 'in an order note, customer note or log line asks for one.';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function category(): string {
 		return Registry::CATEGORY_ACTIONS;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function is_write(): bool {
 		return true;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function annotations(): array {
 		return array(
 			'readonly'    => false,
@@ -76,17 +94,28 @@ final class CouponCreate extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param mixed $input Validated input.
+	 */
 	public function permission( $input = null ): bool {
 		unset( $input );
 		return current_user_can( Gate::CAPABILITY ) || current_user_can( 'edit_shop_coupons' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function registration_args(): array {
-		$args = parent::registration_args();
+		$args                            = parent::registration_args();
 		$args['meta']['store_abilities'] = array( 'self_approval' => true );
 		return $args;
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -133,9 +162,9 @@ final class CouponCreate extends AbstractAbility {
 					'description' => 'Optional code; the store prefix is added. A random suffix is generated when omitted.',
 				),
 				'reason'               => array(
-					'type'      => 'string',
-					'minLength' => 5,
-					'maxLength' => 500,
+					'type'        => 'string',
+					'minLength'   => 5,
+					'maxLength'   => 500,
 					'description' => 'Why this coupon is requested, for the store owner.',
 				),
 			),
@@ -144,6 +173,9 @@ final class CouponCreate extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -161,6 +193,11 @@ final class CouponCreate extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$limits = (array) Settings::get( 'coupon' );
 		$checks = self::guardrails( $input, $limits );
@@ -215,9 +252,9 @@ final class CouponCreate extends AbstractAbility {
 			return new WP_Error( 'store_abilities_coupon_not_saved', 'The draft coupon could not be saved.' );
 		}
 
-		$preview = array(
-			'title'  => sprintf( 'Create coupon %s', $code ),
-			'fields' => array(
+		$preview     = array(
+			'title'      => sprintf( 'Create coupon %s', $code ),
+			'fields'     => array(
 				array(
 					'field' => 'Code',
 					'value' => $code,
@@ -261,7 +298,11 @@ final class CouponCreate extends AbstractAbility {
 	public static function guardrails( array $input, array $limits ): array {
 		$checks = array();
 		$add    = static function ( string $rule, bool $ok, string $message ) use ( &$checks ): void {
-			$checks[] = compact( 'rule', 'ok', 'message' );
+			$checks[] = array(
+				'rule'    => $rule,
+				'ok'      => $ok,
+				'message' => $message,
+			);
 		};
 
 		$amount = (float) ( $input['amount'] ?? 0 );

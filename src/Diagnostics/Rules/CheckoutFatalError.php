@@ -23,10 +23,18 @@ final class CheckoutFatalError implements Rule {
 
 	private const WINDOW = 10 * MINUTE_IN_SECONDS;
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'checkout_fatal_error';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$created = $context->created_ts();
 		if ( ! $created ) {

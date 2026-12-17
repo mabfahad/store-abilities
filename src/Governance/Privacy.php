@@ -76,8 +76,8 @@ final class Privacy {
 		}
 		$table = Installer::audit_table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, created_at, ability, status, input_json, result_summary, client_info FROM {$table} WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d", $user->ID, self::PAGE_SIZE, ( max( 1, $page ) - 1 ) * self::PAGE_SIZE ) );
-		$data  = array();
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, created_at, ability, status, input_json, result_summary, client_info FROM {$table} WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d", $user->ID, self::PAGE_SIZE, ( max( 1, $page ) - 1 ) * self::PAGE_SIZE ) );
+		$data = array();
 		foreach ( (array) $rows as $row ) {
 			$data[] = array(
 				'group_id'    => 'store-abilities-activity',

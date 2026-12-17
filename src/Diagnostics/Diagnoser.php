@@ -45,7 +45,7 @@ final class Diagnoser {
 	 * @return Rule[]
 	 */
 	public static function rules(): array {
-		$rules = array_map( static fn( $class ) => new $class(), self::default_rules() );
+		$rules = array_map( static fn( $class_name ) => new $class_name(), self::default_rules() );
 
 		/**
 		 * Filters the diagnosis rules run by order-diagnose.

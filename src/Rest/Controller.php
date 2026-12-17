@@ -50,12 +50,12 @@ final class Controller {
 	 */
 	public static function register_routes(): void {
 		$routes = array(
-			'/overview'                       => array( 'GET', 'overview' ),
-			'/abilities'                      => array( 'GET', 'abilities' ),
-			'/activity'                       => array( 'GET', 'activity' ),
-			'/approvals'                      => array( 'GET', 'approvals' ),
-			'/settings'                       => array( 'GET', 'get_settings' ),
-			'/connect'                        => array( 'GET', 'connect_status' ),
+			'/overview'  => array( 'GET', 'overview' ),
+			'/abilities' => array( 'GET', 'abilities' ),
+			'/activity'  => array( 'GET', 'activity' ),
+			'/approvals' => array( 'GET', 'approvals' ),
+			'/settings'  => array( 'GET', 'get_settings' ),
+			'/connect'   => array( 'GET', 'connect_status' ),
 		);
 		foreach ( $routes as $route => $def ) {
 			register_rest_route(
@@ -193,28 +193,28 @@ final class Controller {
 
 		return rest_ensure_response(
 			array(
-				'paused'     => (bool) Settings::get( 'paused' ),
-				'agent'      => $agent ? array(
+				'paused'    => (bool) Settings::get( 'paused' ),
+				'agent'     => $agent ? array(
 					'id'    => $agent->ID,
 					'login' => $agent->user_login,
 				) : null,
-				'last_call'  => $last ? array(
+				'last_call' => $last ? array(
 					'at'      => mysql_to_rfc3339( (string) $last['created_at'] . ' UTC' ) ?: $last['created_at'],
 					'ts'      => strtotime( $last['created_at'] . ' UTC' ),
 					'ability' => $last['ability'],
 					'client'  => $last['client_info'],
 					'user'    => (int) $last['user_id'] ? (string) get_userdata( (int) $last['user_id'] )->user_login : '',
 				) : null,
-				'today'      => Stats::counts( $today_utc, $now + 1 ),
-				'yesterday'  => Stats::counts( $today_utc - DAY_IN_SECONDS, $today_utc ),
-				'denials'    => Stats::denial_reasons( $today_utc ),
-				'pending'    => array(
+				'today'     => Stats::counts( $today_utc, $now + 1 ),
+				'yesterday' => Stats::counts( $today_utc - DAY_IN_SECONDS, $today_utc ),
+				'denials'   => Stats::denial_reasons( $today_utc ),
+				'pending'   => array(
 					'count'     => count( $pending ),
 					'oldest_ts' => $oldest,
 				),
-				'p95_ms'     => Stats::p95_ms( $now - DAY_IN_SECONDS ),
-				'top'        => $top,
-				'now'        => $now,
+				'p95_ms'    => Stats::p95_ms( $now - DAY_IN_SECONDS ),
+				'top'       => $top,
+				'now'       => $now,
 			)
 		);
 	}

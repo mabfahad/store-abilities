@@ -20,10 +20,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class UnpaidTimeout implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'hold_stock_timeout';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$notes = $context->notes_matching( '/Unpaid order cancelled/i' );
 		if ( ! $notes ) {

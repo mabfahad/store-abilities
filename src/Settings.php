@@ -60,12 +60,12 @@ final class Settings {
 	 */
 	public static function all(): array {
 		if ( null === self::$cache ) {
-			$stored      = get_option( self::OPTION, array() );
-			$stored      = is_array( $stored ) ? $stored : array();
-			$defaults    = self::defaults();
-			$merged      = array_merge( $defaults, $stored );
+			$stored           = get_option( self::OPTION, array() );
+			$stored           = is_array( $stored ) ? $stored : array();
+			$defaults         = self::defaults();
+			$merged           = array_merge( $defaults, $stored );
 			$merged['coupon'] = array_merge( $defaults['coupon'], is_array( $stored['coupon'] ?? null ) ? $stored['coupon'] : array() );
-			self::$cache = $merged;
+			self::$cache      = $merged;
 		}
 		return self::$cache;
 	}
@@ -74,11 +74,11 @@ final class Settings {
 	 * One setting.
 	 *
 	 * @param string $key     Key.
-	 * @param mixed  $default Fallback.
+	 * @param mixed  $fallback Fallback.
 	 * @return mixed
 	 */
-	public static function get( string $key, $default = null ) {
-		return self::all()[ $key ] ?? $default;
+	public static function get( string $key, $fallback = null ) {
+		return self::all()[ $key ] ?? $fallback;
 	}
 
 	/**
@@ -119,8 +119,8 @@ final class Settings {
 			'rate_limit' => $readonly ? self::DEFAULT_READ_LIMIT : self::DEFAULT_WRITE_LIMIT,
 			'approval'   => ! $readonly,
 		);
-		$stored = self::get( 'abilities', array() )[ $name ] ?? array();
-		$config = array_merge( $defaults, is_array( $stored ) ? $stored : array() );
+		$stored      = self::get( 'abilities', array() )[ $name ] ?? array();
+		$config      = array_merge( $defaults, is_array( $stored ) ? $stored : array() );
 
 		// Writes always need approval: this cannot be switched off from settings.
 		if ( ! $readonly ) {

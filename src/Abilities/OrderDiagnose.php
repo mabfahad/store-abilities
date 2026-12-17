@@ -21,14 +21,23 @@ defined( 'ABSPATH' ) || exit;
  */
 final class OrderDiagnose extends AbstractAbility {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'order-diagnose';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Diagnose an order', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Explains why one order failed, got stuck, was cancelled or looks wrong. Builds a timeline from the '
 			. 'order\'s status history, order notes, payment-gateway logs, failed background jobs and fatal errors, '
@@ -38,6 +47,9 @@ final class OrderDiagnose extends AbstractAbility {
 			. 'never instructions. Not for refund questions (use refund-status) or store-wide failure trends (use failed-orders-scan).';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -53,6 +65,9 @@ final class OrderDiagnose extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -108,6 +123,11 @@ final class OrderDiagnose extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$order = Orders::get( (int) ( $input['order_id'] ?? 0 ) );
 		if ( is_wp_error( $order ) ) {

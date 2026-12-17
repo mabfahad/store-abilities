@@ -21,10 +21,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class AwaitingPayment implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'awaiting_payment';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$order = $context->order;
 		if ( ! $order->has_status( array( 'pending', 'failed' ) ) || $order->get_date_paid() ) {

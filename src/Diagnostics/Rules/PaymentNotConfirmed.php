@@ -21,13 +21,21 @@ defined( 'ABSPATH' ) || exit;
  */
 final class PaymentNotConfirmed implements Rule {
 
-	private const SUCCESS = '/succeeded|captured|charge\.succeeded|payment_intent\.succeeded|PAYMENT\.CAPTURE\.COMPLETED|charge complete/i';
+	private const SUCCESS       = '/succeeded|captured|charge\.succeeded|payment_intent\.succeeded|PAYMENT\.CAPTURE\.COMPLETED|charge complete/i';
 	private const WEBHOOK_ERROR = '/webhook.*(\b(4\d\d|5\d\d)\b|fail|error|invalid signature|reject|forbidden|timed? ?out)|(\b(4\d\d|5\d\d)\b|fail|error|invalid signature|reject|forbidden).*webhook/is';
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'webhook_blocked';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$order         = $context->order;
 		$webhook_error = $context->logs_matching( self::WEBHOOK_ERROR );

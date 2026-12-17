@@ -20,14 +20,23 @@ defined( 'ABSPATH' ) || exit;
  */
 final class RefundStatus extends AbstractAbility {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'refund-status';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Refund status', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Shows every refund of one order: amount, date, who issued it, whether money was returned '
 			. 'automatically through the payment gateway or the refund was only recorded manually, and the '
@@ -37,6 +46,9 @@ final class RefundStatus extends AbstractAbility {
 			. 'Not for store-wide refund totals (use sales-summary).';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -52,6 +64,9 @@ final class RefundStatus extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -91,6 +106,11 @@ final class RefundStatus extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$order = Orders::get( (int) ( $input['order_id'] ?? 0 ) );
 		if ( is_wp_error( $order ) ) {
@@ -124,9 +144,9 @@ final class RefundStatus extends AbstractAbility {
 	/**
 	 * Describes one refund.
 	 *
-	 * @param WC_Order_Refund                    $refund   Refund.
-	 * @param array<int, array<string, mixed>>   $notes    Order notes.
-	 * @param int                                $decimals Price decimals.
+	 * @param WC_Order_Refund                  $refund   Refund.
+	 * @param array<int, array<string, mixed>> $notes    Order notes.
+	 * @param int                              $decimals Price decimals.
 	 * @return array<string, mixed>
 	 */
 	private function describe( WC_Order_Refund $refund, array $notes, int $decimals ): array {

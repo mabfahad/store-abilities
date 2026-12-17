@@ -102,7 +102,7 @@ final class SeedCommand {
 		add_filter( 'pre_wp_mail', '__return_false', 999 );
 
 		// Same data on every run.
-		mt_srand( 20260101 );
+		mt_srand( 20260101 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_seeding_mt_srand -- deterministic on purpose.
 
 		$products  = self::products();
 		$customers = self::customers();
@@ -183,6 +183,7 @@ final class SeedCommand {
 	 * @param int[]              $customers Customers.
 	 */
 	private static function orders( array $products, array $customers ): int {
+		// phpcs:disable WordPress.WP.AlternativeFunctions.rand_mt_rand -- seeded, so every run is the same.
 		$skus     = array_keys( $products );
 		$statuses = array( 'completed', 'completed', 'completed', 'processing', 'completed', 'cancelled' );
 		$count    = 0;
@@ -207,6 +208,7 @@ final class SeedCommand {
 				}
 			}
 		}
+		// phpcs:enable WordPress.WP.AlternativeFunctions.rand_mt_rand
 		return $count;
 	}
 
@@ -312,7 +314,10 @@ final class SeedCommand {
 	 * Coupons for coupon-insights.
 	 */
 	private static function coupons(): void {
-		foreach ( array( 'sa-seed-welcome10' => array( 'percent', '10' ), 'sa-seed-five-off' => array( 'fixed_cart', '5' ) ) as $code => $spec ) {
+		foreach ( array(
+			'sa-seed-welcome10' => array( 'percent', '10' ),
+			'sa-seed-five-off'  => array( 'fixed_cart', '5' ),
+		) as $code => $spec ) {
 			$id     = wc_get_coupon_id_by_code( $code );
 			$coupon = new WC_Coupon( $id ? $id : 0 );
 			$coupon->set_code( $code );
@@ -343,7 +348,13 @@ final class SeedCommand {
 			return;
 		}
 		$ids = array();
-		foreach ( wc_get_orders( array( 'meta_key' => self::META, 'limit' => -1, 'status' => 'any' ) ) as $order ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( wc_get_orders(
+			array(
+				'meta_key' => self::META,
+				'limit'    => -1,
+				'status'   => 'any',
+			)
+		) as $order ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			$ids[] = $order->get_id();
 			foreach ( $order->get_refunds() as $refund ) {
 				$ids[] = $refund->get_id();
@@ -362,20 +373,39 @@ final class SeedCommand {
 	 */
 	public static function reset(): int {
 		$removed = 0;
-		foreach ( wc_get_orders( array( 'meta_key' => self::META, 'limit' => -1, 'status' => 'any' ) ) as $order ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( wc_get_orders(
+			array(
+				'meta_key' => self::META,
+				'limit'    => -1,
+				'status'   => 'any',
+			)
+		) as $order ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			foreach ( $order->get_refunds() as $refund ) {
 				$refund->delete( true );
 			}
 			$order->delete( true );
 			++$removed;
 		}
-		foreach ( get_posts( array( 'post_type' => array( 'product', 'shop_coupon' ), 'post_status' => 'any', 'meta_key' => self::META, 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( get_posts(
+			array(
+				'post_type'   => array( 'product', 'shop_coupon' ),
+				'post_status' => 'any',
+				'meta_key'    => self::META,
+				'numberposts' => -1,
+				'fields'      => 'ids',
+			)
+		) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			$product = wc_get_product( $id );
 			$product ? $product->delete( true ) : wp_delete_post( $id, true );
 			++$removed;
 		}
 		require_once ABSPATH . 'wp-admin/includes/user.php';
-		foreach ( get_users( array( 'meta_key' => self::META, 'fields' => 'ID' ) ) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( get_users(
+			array(
+				'meta_key' => self::META,
+				'fields'   => 'ID',
+			)
+		) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			wp_delete_user( (int) $id );
 			++$removed;
 		}

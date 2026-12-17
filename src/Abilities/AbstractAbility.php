@@ -194,15 +194,15 @@ abstract class AbstractAbility {
 	/**
 	 * Standard `limit` input property.
 	 *
-	 * @param int $default Default limit.
+	 * @param int $fallback Default limit.
 	 * @return array<string, mixed>
 	 */
-	protected function limit_property( int $default = 25 ): array {
+	protected function limit_property( int $fallback = 25 ): array {
 		return array(
 			'type'        => 'integer',
 			'minimum'     => 1,
 			'maximum'     => self::MAX_LIMIT,
-			'default'     => $default,
+			'default'     => $fallback,
 			'description' => 'Maximum number of items to return (1-100).',
 		);
 	}
@@ -211,10 +211,10 @@ abstract class AbstractAbility {
 	 * Reads an integer limit from input, clamped to 1..MAX_LIMIT.
 	 *
 	 * @param array<string, mixed> $input   Input.
-	 * @param int                  $default Default when missing.
+	 * @param int                  $fallback Default when missing.
 	 */
-	protected function limit( array $input, int $default = 25 ): int {
-		$limit = isset( $input['limit'] ) ? (int) $input['limit'] : $default;
+	protected function limit( array $input, int $fallback = 25 ): int {
+		$limit = isset( $input['limit'] ) ? (int) $input['limit'] : $fallback;
 		return max( 1, min( self::MAX_LIMIT, $limit ) );
 	}
 }

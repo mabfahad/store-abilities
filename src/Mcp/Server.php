@@ -63,7 +63,7 @@ final class Server {
 		 *
 		 * @param array{transports: string[], error_handler: string, observability: string} $classes Class names.
 		 */
-		$classes = (array) apply_filters(
+		$classes    = (array) apply_filters(
 			'store_abilities_mcp_server_classes',
 			array(
 				'transports'    => array( 'WP\\MCP\\Transport\\HttpTransport' ),

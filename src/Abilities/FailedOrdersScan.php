@@ -23,14 +23,23 @@ final class FailedOrdersScan extends AbstractAbility {
 	/** Orders examined per window, to bound the cost. */
 	private const MAX_ORDERS = 500;
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function slug(): string {
 		return 'failed-orders-scan';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return __( 'Failed orders scan', 'store-abilities' );
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function description(): string {
 		return 'Store-wide view of failed and pending-payment orders in a time window, grouped by payment gateway and '
 			. 'reason (decline code, unpaid timeout, no payment attempt, …), with counts compared to the previous window '
@@ -39,6 +48,9 @@ final class FailedOrdersScan extends AbstractAbility {
 			. 'hold-stock time are skipped. Not for one order (use order-diagnose on a sample order ID).';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function input_schema(): array {
 		return array(
 			'type'                 => 'object',
@@ -68,6 +80,9 @@ final class FailedOrdersScan extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function output_schema(): array {
 		return $this->result_schema(
 			array(
@@ -113,13 +128,18 @@ final class FailedOrdersScan extends AbstractAbility {
 		);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<string, mixed> $input Validated input.
+	 */
 	public function run( array $input ) {
 		$period_input = array(
 			'from'   => $input['since'] ?? null,
 			'to'     => $input['until'] ?? null,
 			'period' => $input['period'] ?? null,
 		);
-		$period = Period::from_input( array_filter( $period_input ) );
+		$period       = Period::from_input( array_filter( $period_input ) );
 		if ( is_wp_error( $period ) ) {
 			return $period;
 		}
@@ -193,8 +213,8 @@ final class FailedOrdersScan extends AbstractAbility {
 	 * @return array{failed:int, pending:int, truncated:bool, groups: array<string, array<string, mixed>>}
 	 */
 	private function scan( Period $period, bool $include_pending ): array {
-		$statuses = $include_pending ? array( 'failed', 'pending' ) : array( 'failed' );
-		$orders   = wc_get_orders(
+		$statuses  = $include_pending ? array( 'failed', 'pending' ) : array( 'failed' );
+		$orders    = wc_get_orders(
 			array(
 				'status'       => $statuses,
 				'type'         => 'shop_order',
@@ -273,7 +293,7 @@ final class FailedOrdersScan extends AbstractAbility {
 		if ( ! $total ) {
 			return sprintf( 'No failed or unpaid orders from %s to %s (previous period: %d).', $range['from'], $range['to'], $totals['previous_total'] );
 		}
-		$text = sprintf(
+		$text  = sprintf(
 			'%s to %s: %d failed and %d unpaid orders (%s%% of all orders)',
 			$range['from'],
 			$range['to'],
@@ -284,7 +304,7 @@ final class FailedOrdersScan extends AbstractAbility {
 		$text .= null === $totals['change_pct']
 			? sprintf( ', previous period %d.', $totals['previous_total'] )
 			: sprintf( ', %s%s%% vs previous period (%d).', $totals['change_pct'] >= 0 ? '+' : '', $totals['change_pct'], $totals['previous_total'] );
-		$top = $groups[0] ?? null;
+		$top   = $groups[0] ?? null;
 		if ( $top && $top['count'] ) {
 			$text .= sprintf( ' Biggest group: %s via %s (%d).', $top['label'], $top['gateway'], $top['count'] );
 		}

@@ -24,10 +24,18 @@ final class InvalidCoupon implements Rule {
 
 	private const PATTERN = '/coupon.{0,60}(not valid|invalid|expired|usage limit|does not exist|removed|not applicable)/i';
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'coupon_invalid';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$evidence = array_merge(
 			array_column( $context->notes_matching( self::PATTERN ), 'ref' ),

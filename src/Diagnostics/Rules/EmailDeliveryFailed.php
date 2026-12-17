@@ -22,10 +22,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class EmailDeliveryFailed implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'email_failed';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$number  = preg_quote( (string) $context->order->get_order_number(), '/' );
 		$pattern = '/#\s?' . $number . '\b|order\s+' . $number . '\b/i';

@@ -20,10 +20,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class StockProblem implements Rule {
 
+	/**
+	 * {@inheritDoc}
+	 */
 	public function id(): string {
 		return 'stock';
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $context Diagnosis context.
+	 */
 	public function evaluate( Context $context ): ?Cause {
 		$unavailable = $context->notes_matching( '/out of stock|insufficient stock|not enough stock|not enough units|sold out/i' );
 		if ( $unavailable ) {
