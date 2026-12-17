@@ -66,6 +66,13 @@ final class Timeline {
 			$untrusted[ (string) $entry['ref'] ] = mb_substr( (string) $entry['message'], 0, 500 );
 		}
 
+		foreach ( $context->attached as $item ) {
+			$add( (int) $item['ts'], (string) $item['label'], (string) $item['source'], (string) $item['ref'] );
+			if ( '' !== (string) $item['text'] ) {
+				$untrusted[ (string) $item['ref'] ] = mb_substr( (string) $item['text'], 0, 500 );
+			}
+		}
+
 		usort( $events, static fn( $a, $b ) => $a['ts'] <=> $b['ts'] );
 		if ( count( $events ) > self::MAX_EVENTS ) {
 			// Keep the first few (how it started) and the most recent.
@@ -102,6 +109,9 @@ final class Timeline {
 		}
 		if ( preg_match( '/stock levels? (?:increased|restored)/i', $text ) ) {
 			return 'stock restored';
+		}
+		if ( preg_match( '/coupon/i', $text ) ) {
+			return 'coupon note' . $who;
 		}
 		if ( preg_match( '/refund/i', $text ) ) {
 			return 'refund note' . $who;

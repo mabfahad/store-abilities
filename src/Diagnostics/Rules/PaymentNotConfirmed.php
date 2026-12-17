@@ -33,7 +33,10 @@ final class PaymentNotConfirmed implements Rule {
 		$webhook_error = $context->logs_matching( self::WEBHOOK_ERROR );
 		$captured      = array_merge( $context->logs_matching( self::SUCCESS ), $context->notes_matching( self::SUCCESS ) );
 		$captured_meta = 'yes' === $order->get_meta( '_stripe_charge_captured' );
-		$is_paid       = (bool) $order->get_date_paid() || $order->is_paid();
+		// A status history that reached Processing/Completed means WooCommerce did confirm payment
+		// at some point, even if the status was changed again later.
+		$was_confirmed = (bool) $context->notes_matching( '/status changed from .+? to (processing|completed)/i' );
+		$is_paid       = (bool) $order->get_date_paid() || $order->is_paid() || $was_confirmed;
 
 		if ( $is_paid ) {
 			if ( $webhook_error ) {

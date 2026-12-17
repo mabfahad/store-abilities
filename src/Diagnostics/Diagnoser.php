@@ -29,6 +29,11 @@ final class Diagnoser {
 			Rules\GatewayDeclined::class,
 			Rules\PaymentNotConfirmed::class,
 			Rules\UnpaidTimeout::class,
+			Rules\StockProblem::class,
+			Rules\InvalidCoupon::class,
+			Rules\CheckoutFatalError::class,
+			Rules\FailedBackgroundJobs::class,
+			Rules\StatusMismatch::class,
 			Rules\AwaitingPayment::class,
 		);
 	}

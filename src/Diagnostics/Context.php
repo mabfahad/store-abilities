@@ -58,6 +58,13 @@ final class Context {
 	public int $to;
 
 	/**
+	 * Extra evidence attached by rules (failed jobs, fatal errors, …): ref, ts, label, source, text.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public array $attached = array();
+
+	/**
 	 * Lazily loaded extra evidence.
 	 *
 	 * @var array<string, mixed>
@@ -125,6 +132,27 @@ final class Context {
 			$this->cache[ $key ] = $loader();
 		}
 		return $this->cache[ $key ];
+	}
+
+	/**
+	 * Attaches evidence found by a rule so it appears in the timeline and in `untrusted`.
+	 *
+	 * @param string $ref    Evidence ref, e.g. `action:4411`.
+	 * @param int    $ts     Unix time.
+	 * @param string $label  Fixed label written by the rule (never raw text).
+	 * @param string $source Source name for the timeline.
+	 * @param string $text   Raw text (goes to `untrusted`).
+	 */
+	public function attach( string $ref, int $ts, string $label, string $source, string $text = '' ): void {
+		$this->attached[ $ref ] = compact( 'ref', 'ts', 'label', 'source', 'text' );
+	}
+
+	/**
+	 * Order creation time (Unix), or 0.
+	 */
+	public function created_ts(): int {
+		$created = $this->order->get_date_created();
+		return $created ? $created->getTimestamp() : 0;
 	}
 
 	/**

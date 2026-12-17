@@ -39,6 +39,12 @@ explanation, evidence refs, suggested actions) or `null`.
 | `payment_not_confirmed` | medium | Payment succeeded per the gateway (log, note or `_stripe_charge_captured`) but the order is not paid, and no webhook error was logged |
 | `webhook_errors` | low | The order was paid but webhook errors were logged for it |
 | `hold_stock_timeout` | high | WooCommerce's "Unpaid order cancelled - time limit reached" note |
+| `stock_unavailable` | high | A note says a product was out of stock or did not have enough units |
+| `stock_released` | medium | Stock was reduced and later restored while the order is unpaid, cancelled or failed |
+| `coupon_invalid` | medium / low | A note or log line reports a rejected coupon (medium), or a coupon on the order was deleted, expired before the order date, or over its usage limit (low) |
+| `checkout_fatal_error` | high if unpaid | The `fatal-errors` log has entries within 10 minutes of the order being created; the plugin or theme folders in the trace are named as suspects |
+| `background_job_failed` | medium / low | Action Scheduler actions whose arguments reference the order failed (medium) or are more than an hour overdue (low) |
+| `status_mismatch` | medium | The last "status changed to X" note does not match the current status: the status was changed outside WooCommerce's normal flow (import tool, direct database edit) |
 | `awaiting_payment` | low | Pending or failed with no other evidence. Dropped when anything more specific is found |
 
 Causes are sorted by confidence. Suggested actions from all causes are merged, without duplicates,
@@ -54,3 +60,10 @@ add_filter( 'store_abilities_diagnosis_rules', function ( array $rules ) {
 ```
 
 A rule that throws is skipped; it does not break the diagnosis.
+
+Rules that find evidence outside notes and gateway logs call
+`$context->attach( $ref, $ts, $label, $source, $raw_text )`. The label (fixed text written by the
+rule) goes into the timeline and the raw text into `untrusted.evidence`.
+
+`payment_not_confirmed` / `webhook_blocked` do not fire when the status history shows the order
+reached Processing or Completed at some point: WooCommerce did confirm the payment then.
