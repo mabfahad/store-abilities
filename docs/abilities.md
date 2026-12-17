@@ -59,3 +59,22 @@ Definitions (same sources as WooCommerce Analytics, so HPOS-safe):
 - **Deltas**: percentage change per metric; `null` when the previous value was 0.
 
 Results are cached for 5 minutes.
+
+## `store-abilities/refund-status`
+
+"Was #1234 refunded? Did it go through?" Lists every refund of one order.
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `order_id` | integer ≥ 1, required | WooCommerce order ID. |
+
+Output: `summary`, `order` (id, number, status, total, currency, gateway, created, customer),
+`refunds[]` (`id`, `amount`, `date`, `method`, `gateway_refund_id`, `issued_by`),
+`total_refunded`, `remaining_refundable`, `untrusted.reasons` (refund reasons keyed by refund ID).
+
+- `method` is `automatic` when WooCommerce sent the money back through the gateway API, and
+  `manual` when the refund was only recorded in WooCommerce. A manual refund means the customer
+  got nothing back unless someone refunded them outside WooCommerce.
+- `gateway_refund_id` comes from refund meta, or from the gateway's order note written within
+  ten minutes of the refund (Stripe `re_…`, WooPayments, PayPal "Refund ID: …").
+- An unknown order ID returns the error `store_abilities_order_not_found` (HTTP 404).

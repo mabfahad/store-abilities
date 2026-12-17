@@ -44,6 +44,7 @@ final class Registry {
 			$classes = array(
 				StockLow::class,
 				SalesSummary::class,
+				RefundStatus::class,
 			);
 
 			/**
