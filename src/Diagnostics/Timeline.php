@@ -36,7 +36,7 @@ final class Timeline {
 		$add = static function ( int $ts, string $event, string $source, string $ref = '' ) use ( &$events ): void {
 			$events[] = array(
 				'ts'     => $ts,
-				'at'     => wp_date( 'Y-m-d H:i:s', $ts ),
+				'at'     => (string) wp_date( 'Y-m-d H:i:s', $ts ),
 				'event'  => $event,
 				'source' => $source,
 				'ref'    => $ref,
@@ -78,13 +78,8 @@ final class Timeline {
 			// Keep the first few (how it started) and the most recent.
 			$events = array_merge( array_slice( $events, 0, 10 ), array_slice( $events, -( self::MAX_EVENTS - 10 ) ) );
 		}
-		foreach ( $events as &$event ) {
-			unset( $event['ts'] );
-		}
-		unset( $event );
-
 		return array(
-			'events'    => $events,
+			'events'    => array_map( static fn( array $event ): array => array_diff_key( $event, array( 'ts' => true ) ), $events ),
 			'untrusted' => $untrusted,
 		);
 	}

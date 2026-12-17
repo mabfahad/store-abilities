@@ -1,0 +1,14 @@
+parameters:
+	level: 6
+	paths:
+		- store-abilities.php
+		- uninstall.php
+		- src
+	scanFiles:
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		- tests/phpstan/bootstrap.php
+		- tests/phpstan/wc-internal-stubs.php
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	treatPhpDocTypesAsCertain: false

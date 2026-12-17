@@ -25,6 +25,7 @@
 	},
 	"require-dev": {
 		"php-stubs/woocommerce-stubs": "*",
+		"php-stubs/wp-cli-stubs": "*",
 		"phpcompatibility/phpcompatibility-wp": "*",
 		"phpstan/extension-installer": "^1",
 		"phpstan/phpstan": "^2",

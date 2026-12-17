@@ -231,7 +231,7 @@ final class CouponCreate extends AbstractAbility {
 			$coupon->set_minimum_amount( (float) $input['minimum_amount'] );
 		}
 		$coupon->set_description( sprintf( 'Drafted by an AI agent, waiting for approval. Reason: %s', sanitize_text_field( (string) $input['reason'] ) ) );
-		$coupon->update_meta_data( '_store_abilities_draft', 1 );
+		$coupon->update_meta_data( '_store_abilities_draft', '1' );
 
 		// WooCommerce always inserts coupons as published; make it a draft at insert time so it
 		// is never usable, not even for a moment.
@@ -370,7 +370,7 @@ final class CouponCreate extends AbstractAbility {
 	 * Approval handler: publishes the draft.
 	 *
 	 * @param array<string, mixed> $request Approval request.
-	 * @return array<string, mixed>|WP_Error
+	 * @return array{summary: string, coupon_id: int}|WP_Error
 	 */
 	public static function publish( array $request ) {
 		$id = (int) $request['object_id'];
@@ -378,14 +378,15 @@ final class CouponCreate extends AbstractAbility {
 			return new WP_Error( 'store_abilities_draft_missing', 'The draft coupon no longer exists or was already changed.', array( 'status' => 409 ) );
 		}
 		// WooCommerce's coupon data store does not save status changes on update, so publish the post.
-		$updated = wp_update_post(
+		$updated   = wp_update_post(
 			array(
 				'ID'          => $id,
 				'post_status' => 'publish',
 			),
 			true
 		);
-		if ( is_wp_error( $updated ) || 'publish' !== get_post_status( $id ) ) {
+		$published = get_post( $id );
+		if ( is_wp_error( $updated ) || ! $published || 'publish' !== $published->post_status ) {
 			return new WP_Error( 'store_abilities_publish_failed', 'The coupon could not be published.', array( 'status' => 500 ) );
 		}
 		$coupon = new WC_Coupon( $id );

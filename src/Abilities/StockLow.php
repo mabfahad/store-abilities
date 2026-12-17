@@ -119,6 +119,7 @@ final class StockLow extends AbstractAbility {
 	 * {@inheritDoc}
 	 *
 	 * @param array<string, mixed> $input Validated input.
+	 * @return array<string, mixed>
 	 */
 	public function run( array $input ) {
 		global $wpdb;

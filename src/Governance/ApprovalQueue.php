@@ -38,7 +38,12 @@ final class ApprovalQueue {
 	 * Hooks in.
 	 */
 	public static function init(): void {
-		add_action( self::EXPIRE_HOOK, array( self::class, 'expire_due' ) );
+		add_action(
+			self::EXPIRE_HOOK,
+			static function (): void {
+				self::expire_due();
+			}
+		);
 		add_action( 'action_scheduler_init', array( self::class, 'schedule' ) );
 	}
 

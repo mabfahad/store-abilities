@@ -112,6 +112,7 @@ final class StoreHealth extends AbstractAbility {
 	 * {@inheritDoc}
 	 *
 	 * @param array<string, mixed> $input Validated input.
+	 * @return array<string, mixed>
 	 */
 	public function run( array $input ) {
 		$this->checks    = array();
@@ -200,9 +201,10 @@ final class StoreHealth extends AbstractAbility {
 			if ( ! class_exists( $util ) ) {
 				return;
 			}
-			$hpos       = $util::custom_orders_table_usage_is_enabled();
-			$pending    = 0;
-			$sync       = false;
+			$hpos    = $util::custom_orders_table_usage_is_enabled();
+			$pending = 0;
+			$sync    = false;
+			// Internal WooCommerce classes: guarded with class_exists() for versions without them.
 			$sync_class = \Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer::class;
 			if ( class_exists( $sync_class ) ) {
 				$synchronizer = wc_get_container()->get( $sync_class );
@@ -326,7 +328,7 @@ final class StoreHealth extends AbstractAbility {
 	 */
 	private function check_templates(): void {
 		$class = 'WC_REST_System_Status_V2_Controller';
-		if ( ! class_exists( $class ) || ! method_exists( $class, 'get_theme_info' ) ) {
+		if ( ! class_exists( $class ) ) {
 			return;
 		}
 		try {

@@ -146,7 +146,7 @@ final class SeedCommand {
 			$product->set_stock_quantity( $stock );
 			$product->set_low_stock_amount( 5 );
 			$product->set_status( 'publish' );
-			$product->update_meta_data( self::META, 1 );
+			$product->update_meta_data( self::META, '1' );
 			$ids[ $sku ] = $product->save();
 		}
 		return $ids;
@@ -301,7 +301,7 @@ final class SeedCommand {
 		$order->set_created_via( 'checkout' );
 		$order->set_date_created( strtotime( $when ) );
 		$order->calculate_totals();
-		$order->update_meta_data( self::META, 1 );
+		$order->update_meta_data( self::META, '1' );
 		$order->set_status( $status );
 		if ( in_array( $status, array( 'completed', 'processing' ), true ) ) {
 			$order->set_date_paid( strtotime( $when ) + 60 );
@@ -324,7 +324,7 @@ final class SeedCommand {
 			$coupon->set_discount_type( $spec[0] );
 			$coupon->set_amount( $spec[1] );
 			$coupon->set_usage_limit( 100 );
-			$coupon->update_meta_data( self::META, 1 );
+			$coupon->update_meta_data( self::META, '1' );
 			$coupon->save();
 		}
 	}
