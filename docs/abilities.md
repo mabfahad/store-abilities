@@ -156,3 +156,32 @@ Output: `summary`, `range`, `previous`, `totals` (`failed`, `pending`, `previous
 - Pending orders younger than the hold-stock time (at least one hour) are skipped.
 - Groups that dropped to zero are included with `count: 0`.
 - At most 500 orders are examined per window; `truncated` says when there were more.
+
+## `store-abilities/coupon-create` (write, needs approval)
+
+"Make a 15% win-back coupon." Drafts a coupon within the owner's guardrails and queues it. The
+coupon **cannot be used** until a human approves it.
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `discount_type` | `percent` / `fixed_cart`, required | |
+| `amount` | number > 0, required | Checked against `max_percent` or `max_fixed`. |
+| `expires` | `YYYY-MM-DD`, required | Between today and `max_expiry_days` ahead. |
+| `usage_limit` | integer ≥ 1, required | At most `max_usage_limit`. |
+| `usage_limit_per_user` | integer | Default 1. |
+| `minimum_amount` | number | Optional minimum spend. |
+| `individual_use`, `exclude_sale_items` | boolean | Defaults `true`, `false`. |
+| `code` | `[A-Za-z0-9_-]{3,30}` | Optional; the store prefix (default `AI-`) is always added; a random suffix is added if it's taken or omitted. |
+| `reason` | string 5–500, required | Shown to the owner in the approval screen. |
+
+Output: `summary`, `status: "pending_approval"`, `approval_id`, `coupon_id`, `code`, `expires_at`,
+`guardrails[]` (`rule`, `ok`, `message`).
+
+- A request outside the guardrails creates nothing and returns `store_abilities_guardrail`
+  (HTTP 422) listing every limit, so the agent can adjust and retry.
+- The coupon is inserted with `post_status = draft` (via `woocommerce_new_coupon_data`), so it is
+  never usable, not even briefly. WooCommerce only finds published coupons at checkout.
+- **Approve & publish** publishes the draft; **Reject** and expiry move it to the trash.
+- The agent role does not have `edit_shop_coupons`; it reaches this ability only through
+  `sa_use_abilities`, and can never publish.
+- Annotations: `readonly: false, destructive: false, idempotent: false`.

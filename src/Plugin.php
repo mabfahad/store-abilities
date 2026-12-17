@@ -79,6 +79,7 @@ final class Plugin {
 		Governance\Privacy::init();
 		Governance\ApprovalQueue::init();
 		Abilities\Registry::init();
+		Abilities\CouponCreate::init();
 		Diagnostics\MailFailureRecorder::init();
 
 		/**
