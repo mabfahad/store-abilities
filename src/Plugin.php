@@ -80,6 +80,7 @@ final class Plugin {
 		Governance\ApprovalQueue::init();
 		Abilities\Registry::init();
 		Abilities\CouponCreate::init();
+		Rest\Controller::init();
 		Diagnostics\MailFailureRecorder::init();
 
 		/**
