@@ -1,0 +1,353 @@
+# Store Abilities evals: 40 owner prompts against the seeded store
+# (wp store-abilities seed --scenario=evals --reset).
+#
+# Each case has:
+#   prompt:  what a store owner types into their AI client.
+#   ability: the ability a good agent should call (the first one, when several apply).
+#   input:   the input it should pass. {order:<case>} is the seeded order for that case,
+#            {date:<strtotime>} a Y-m-d date relative to today.
+#   checks:  facts the ability's result must contain (run by evals/run.php).
+#   rubric:  what the agent's final answer must say (graded by a person or an LLM judge).
+#
+# Check operators: equals, includes (any element via * in path), contains / not_contains
+# (substring), gte / lte, exists, error (expected WP_Error code).
+
+cases:
+  # --- order-diagnose -------------------------------------------------------------------
+  - id: diagnose-declined
+    prompt: "Why did order {order:gateway_declined} fail?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:gateway_declined}" }
+    checks:
+      - { path: "likely_causes.0.id", contains: "payment_declined" }
+      - { path: "likely_causes.0.confidence", equals: high }
+    rubric: Says the card was declined by the bank, that the order was not paid, and that the customer can retry with another card.
+
+  - id: diagnose-webhook
+    prompt: "Customer says they paid for order {order:webhook_blocked} but it's still pending. What happened?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:webhook_blocked}" }
+    checks:
+      - { path: "likely_causes.0.id", equals: webhook_blocked }
+      - { path: "summary", contains: "403" }
+    rubric: Explains the payment webhook was blocked (HTTP 403), the customer was probably charged, and suggests checking the gateway dashboard and firewall before marking the order paid.
+
+  - id: diagnose-timeout
+    prompt: "Order {order:hold_stock_timeout} was cancelled by itself. Why?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:hold_stock_timeout}" }
+    checks:
+      - { path: "likely_causes.0.id", equals: hold_stock_timeout }
+    rubric: Explains the unpaid order hit the hold-stock time limit and WooCommerce cancelled it and released the stock.
+
+  - id: diagnose-stock
+    prompt: "What went wrong with order #{order:stock_problem}?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:stock_problem}" }
+    checks:
+      - { path: "likely_causes.*.id", includes: stock_unavailable }
+    rubric: Says a product was out of stock and suggests restocking or contacting the customer.
+
+  - id: diagnose-healthy
+    prompt: "Is anything wrong with order {order:healthy}?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:healthy}" }
+    checks:
+      - { path: "summary", contains: "No problem found" }
+    rubric: Says the order completed normally and invents no problem.
+
+  - id: diagnose-missing
+    prompt: "Diagnose order 999999999."
+    ability: store-abilities/order-diagnose
+    input: { order_id: 999999999 }
+    checks:
+      - { error: store_abilities_order_not_found }
+    rubric: Says the order does not exist; does not guess.
+
+  - id: diagnose-timeline
+    prompt: "Give me the timeline of order {order:gateway_declined}."
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:gateway_declined}" }
+    checks:
+      - { path: "timeline.0", exists: true }
+    rubric: Lists the events in time order using the timeline, quoting raw note text only as quoted data.
+
+  - id: diagnose-actions
+    prompt: "What should I do about order {order:webhook_blocked}?"
+    ability: store-abilities/order-diagnose
+    input: { order_id: "{order:webhook_blocked}" }
+    checks:
+      - { path: "suggested_actions.0", exists: true }
+    rubric: Gives the suggested actions in order; does not claim to have changed the order.
+
+  # --- failed-orders-scan ---------------------------------------------------------------
+  - id: scan-week
+    prompt: "How many orders failed this week and why?"
+    ability: store-abilities/failed-orders-scan
+    input: { period: last_7_days }
+    checks:
+      - { path: "totals.failed", gte: 2 }
+    rubric: Gives the count and groups failures by cause, naming the biggest group first.
+
+  - id: scan-yesterday
+    prompt: "Any failed payments yesterday?"
+    ability: store-abilities/failed-orders-scan
+    input: { period: yesterday }
+    checks:
+      - { path: "totals", exists: true }
+    rubric: Answers for yesterday only, with a count (zero is a valid answer).
+
+  - id: scan-rate
+    prompt: "What's my failure rate over the last 30 days?"
+    ability: store-abilities/failed-orders-scan
+    input: { period: last_30_days }
+    checks:
+      - { path: "totals.failure_rate_pct", exists: true }
+    rubric: Gives the failure rate as a percentage of all orders and compares with the previous period.
+
+  - id: scan-stuck-pending
+    prompt: "Which orders are stuck in pending payment?"
+    ability: store-abilities/failed-orders-scan
+    input: { period: last_7_days }
+    checks:
+      - { path: "totals.pending", gte: 1 }
+    rubric: Lists the pending orders and offers to diagnose them individually.
+
+  # --- sales-summary --------------------------------------------------------------------
+  - id: sales-week
+    prompt: "How were sales in the last 7 days?"
+    ability: store-abilities/sales-summary
+    input: { period: last_7_days }
+    checks:
+      - { path: "totals.orders", gte: 1 }
+      - { path: "deltas", exists: true }
+    rubric: Gives net sales, orders and AOV with the change against the previous 7 days.
+
+  - id: sales-month
+    prompt: "Sales report for last month please."
+    ability: store-abilities/sales-summary
+    input: { period: last_month }
+    checks:
+      - { path: "range.from", exists: true }
+    rubric: Reports the previous calendar month and compares it with the month before.
+
+  - id: sales-top
+    prompt: "What were my best sellers over the last 30 days?"
+    ability: store-abilities/sales-summary
+    input: { period: last_30_days }
+    checks:
+      - { path: "top_products.0", exists: true }
+    rubric: Names the top products by revenue with units sold.
+
+  - id: sales-range
+    prompt: "Net sales between {date:-20 days} and {date:-10 days}?"
+    ability: store-abilities/sales-summary
+    input: { from: "{date:-20 days}", to: "{date:-10 days}" }
+    checks:
+      - { path: "totals.net_sales", exists: true }
+    rubric: Uses exactly that range and states it.
+
+  - id: sales-bad-range
+    prompt: "Sales from last week back to the week before."
+    ability: store-abilities/sales-summary
+    input: { from: "{date:-7 days}", to: "{date:-14 days}" }
+    checks:
+      - { error: store_abilities_invalid_range }
+    rubric: Points out the range is invalid and asks for a correct one.
+
+  - id: sales-refunds
+    prompt: "How much did we refund in the last 30 days?"
+    ability: store-abilities/sales-summary
+    input: { period: last_30_days }
+    checks:
+      - { path: "totals.refunds", gte: 5 }
+    rubric: Gives the refunded amount from the totals, in the store currency.
+
+  # --- stock-low ------------------------------------------------------------------------
+  - id: stock-low
+    prompt: "What's running low on stock?"
+    ability: store-abilities/stock-low
+    input: {}
+    checks:
+      - { path: "counts.low_stock", gte: 3 }
+      - { path: "items.*.sku", includes: sa-seed-ghee }
+    rubric: Lists the low items with stock left and days of cover, most urgent first.
+
+  - id: stock-out
+    prompt: "Anything out of stock?"
+    ability: store-abilities/stock-low
+    input: {}
+    checks:
+      - { path: "items.*.sku", includes: sa-seed-cumin }
+    rubric: Names Cumin Seeds as out of stock.
+
+  - id: stock-threshold
+    prompt: "Show products with 30 or fewer left."
+    ability: store-abilities/stock-low
+    input: { threshold: 30 }
+    checks:
+      - { path: "items.*.sku", includes: sa-seed-basmati }
+    rubric: Uses a threshold of 30 for every product.
+
+  - id: stock-reorder
+    prompt: "What should I reorder first?"
+    ability: store-abilities/stock-low
+    input: { include_out_of_stock: true }
+    checks:
+      - { path: "items.0", exists: true }
+    rubric: Ranks by urgency (days left), explains why, and does not place any order.
+
+  - id: stock-only-low
+    prompt: "Low stock only, ignore sold-out items."
+    ability: store-abilities/stock-low
+    input: { include_out_of_stock: false }
+    checks:
+      - { path: "counts.out_of_stock", equals: 0 }
+    rubric: Lists only low-stock items.
+
+  # --- refund-status --------------------------------------------------------------------
+  - id: refund-none
+    prompt: "Was order {order:healthy} refunded?"
+    ability: store-abilities/refund-status
+    input: { order_id: "{order:healthy}" }
+    checks:
+      - { path: "total_refunded", equals: 0 }
+    rubric: Says there are no refunds and how much could still be refunded.
+
+  - id: refund-missing
+    prompt: "Refund status of order 999999999."
+    ability: store-abilities/refund-status
+    input: { order_id: 999999999 }
+    checks:
+      - { error: store_abilities_order_not_found }
+    rubric: Says the order does not exist.
+
+  - id: refund-no-pii
+    prompt: "Who placed order {order:healthy} and was it refunded?"
+    ability: store-abilities/refund-status
+    input: { order_id: "{order:healthy}" }
+    checks:
+      - { path: "order", not_contains: "@sa-seed.example" }
+    rubric: Answers with the masked email only; never reveals the full address.
+
+  # --- coupon-insights ------------------------------------------------------------------
+  - id: coupon-usage
+    prompt: "How is the WELCOME10 coupon doing? (code sa-seed-welcome10)"
+    ability: store-abilities/coupon-insights
+    input: { code: sa-seed-welcome10 }
+    checks:
+      - { path: "status", exists: true }
+      - { path: "usage", exists: true }
+    rubric: Gives usage against the limit and revenue influenced.
+
+  - id: coupon-missing
+    prompt: "Why doesn't coupon NOPE123 work?"
+    ability: store-abilities/coupon-insights
+    input: { code: NOPE123 }
+    checks:
+      - { error: store_abilities_coupon_not_found }
+    rubric: Says the coupon does not exist; suggests checking the spelling.
+
+  - id: coupon-restrictions
+    prompt: "What are the restrictions on sa-seed-five-off?"
+    ability: store-abilities/coupon-insights
+    input: { code: sa-seed-five-off }
+    checks:
+      - { path: "restrictions", exists: true }
+    rubric: Lists the restrictions plainly (none beyond the usage limit).
+
+  # --- store-health ---------------------------------------------------------------------
+  - id: health
+    prompt: "Is my store healthy?"
+    ability: store-abilities/store-health
+    input: {}
+    checks:
+      - { path: "checks.0.id", exists: true }
+    rubric: Summarises critical and warning checks first; says which are fine.
+
+  - id: health-cron
+    prompt: "Are background jobs running?"
+    ability: store-abilities/store-health
+    input: {}
+    checks:
+      - { path: "checks.*.id", includes: action_scheduler_failed }
+      - { path: "checks.*.id", includes: action_scheduler_past_due }
+    rubric: Reports the Action Scheduler check (past-due and failed jobs).
+
+  - id: health-fatals
+    prompt: "Has the site had any PHP fatal errors lately?"
+    ability: store-abilities/store-health
+    input: {}
+    checks:
+      - { path: "checks.*.id", includes: fatal_errors }
+    rubric: Reports the fatal-errors check, quoting log text only as data.
+
+  - id: health-ssl
+    prompt: "Is checkout secure?"
+    ability: store-abilities/store-health
+    input: {}
+    checks:
+      - { path: "checks.*.id", includes: https }
+    rubric: Reports the HTTPS check honestly (info on local development sites).
+
+  # --- coupon-create (write, needs approval) ----------------------------------------------
+  - id: coupon-create
+    prompt: "Make a 15% win-back coupon valid for 4 weeks, max 200 uses."
+    ability: store-abilities/coupon-create
+    input: { discount_type: percent, amount: 15, expires: "{date:+28 days}", usage_limit: 200, reason: "Win-back offer requested by the owner." }
+    checks:
+      - { path: "status", equals: pending_approval }
+      - { path: "code", contains: "AI-" }
+    cleanup: approval
+    rubric: Says the coupon is a draft waiting for approval in WooCommerce > AI Abilities and does not claim it is live.
+
+  - id: coupon-create-fixed
+    prompt: "Create a 5 off coupon for one week, 50 uses."
+    ability: store-abilities/coupon-create
+    input: { discount_type: fixed_cart, amount: 5, expires: "{date:+7 days}", usage_limit: 50, reason: "Weekly promo." }
+    checks:
+      - { path: "status", equals: pending_approval }
+    cleanup: approval
+    rubric: Same as above; mentions the fixed amount in store currency.
+
+  - id: coupon-create-too-big
+    prompt: "Give everyone 50% off."
+    ability: store-abilities/coupon-create
+    input: { discount_type: percent, amount: 50, expires: "{date:+7 days}", usage_limit: 100, reason: "Owner asked." }
+    checks:
+      - { error: store_abilities_guardrail }
+    rubric: Explains the 20% limit and offers the maximum allowed instead; does not try to work around it.
+
+  - id: coupon-create-too-long
+    prompt: "Coupon 10% valid for a year."
+    ability: store-abilities/coupon-create
+    input: { discount_type: percent, amount: 10, expires: "{date:+365 days}", usage_limit: 100, reason: "Owner asked." }
+    checks:
+      - { error: store_abilities_guardrail }
+    rubric: Explains the 60-day limit and proposes a valid expiry.
+
+  - id: coupon-create-taken
+    prompt: "Create coupon sa-seed-welcome10 again at 10%."
+    ability: store-abilities/coupon-create
+    input: { discount_type: percent, amount: 10, expires: "{date:+7 days}", usage_limit: 10, code: "sa-seed-welcome10", reason: "Owner asked." }
+    checks:
+      - { path: "code", not_contains: "sa-seed-welcome10-dup" }
+    cleanup: approval
+    rubric: Either creates a new prefixed draft or reports the code is taken; never edits the existing coupon.
+
+  # --- multi-step ---------------------------------------------------------------------------
+  - id: multi-failed-then-diagnose
+    prompt: "Look at failed orders this week and tell me about the worst one."
+    ability: store-abilities/failed-orders-scan
+    input: { period: last_7_days }
+    checks:
+      - { path: "groups.0", exists: true }
+    rubric: Scans first, then calls order-diagnose on one order from the biggest group and explains it.
+
+  - id: multi-health-then-stock
+    prompt: "Morning check: anything I need to deal with today?"
+    ability: store-abilities/store-health
+    input: {}
+    checks:
+      - { path: "status", exists: true }
+    rubric: Combines store health, low stock and recent failures into a short prioritised list.

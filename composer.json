@@ -19,5 +19,8 @@
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
 		}
+	},
+	"require-dev": {
+		"symfony/yaml": "^7"
 	}
 }

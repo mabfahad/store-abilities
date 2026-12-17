@@ -27,6 +27,8 @@ final class SeedCommand {
 
 	private const META = '_store_abilities_seed';
 
+	private const CASE_META = '_store_abilities_seed_case';
+
 	/**
 	 * SKU, name, price, final stock. Turmeric, saffron and ghee end low; cumin ends out.
 	 */
@@ -191,7 +193,8 @@ final class SeedCommand {
 				foreach ( array_rand( array_flip( $skus ), 2 ) as $sku ) {
 					$items[ $products[ $sku ] ] = mt_rand( 1, 3 );
 				}
-				$order = self::order( $customers[ mt_rand( 0, count( $customers ) - 1 ) ], $items, $statuses[ mt_rand( 0, count( $statuses ) - 1 ) ], "-{$day} days" );
+				$status = $statuses[ mt_rand( 0, count( $statuses ) - 1 ) ];
+				$order  = self::order( $customers[ mt_rand( 0, count( $customers ) - 1 ) ], $items, 12 === $day && 0 === $n ? 'completed' : $status, "-{$day} days" );
 				++$count;
 				if ( 12 === $day && 0 === $n ) {
 					wc_create_refund(
@@ -244,7 +247,30 @@ final class SeedCommand {
 		$order->add_order_note( 'Order status changed from Processing to Completed.' );
 		$cases['healthy'] = $order->get_id();
 
+		foreach ( $cases as $label => $id ) {
+			$order = wc_get_order( $id );
+			$order->update_meta_data( self::CASE_META, $label );
+			$order->save_meta_data();
+		}
 		return $cases;
+	}
+
+	/**
+	 * ID of the order seeded for an eval case, or 0.
+	 *
+	 * @param string $label Case label, e.g. gateway_declined.
+	 */
+	public static function case_order( string $label ): int {
+		$ids = wc_get_orders(
+			array(
+				'meta_key'   => self::CASE_META, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value' => $label, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'status'     => 'any',
+				'limit'      => 1,
+				'return'     => 'ids',
+			)
+		);
+		return (int) ( $ids[0] ?? 0 );
 	}
 
 	/**
@@ -316,7 +342,14 @@ final class SeedCommand {
 		if ( ! class_exists( '\Automattic\WooCommerce\Admin\API\Reports\Orders\Stats\DataStore' ) ) {
 			return;
 		}
-		foreach ( wc_get_orders( array( 'meta_key' => self::META, 'limit' => -1, 'return' => 'ids', 'type' => array( 'shop_order', 'shop_order_refund' ) ) ) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		$ids = array();
+		foreach ( wc_get_orders( array( 'meta_key' => self::META, 'limit' => -1, 'status' => 'any' ) ) as $order ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			$ids[] = $order->get_id();
+			foreach ( $order->get_refunds() as $refund ) {
+				$ids[] = $refund->get_id();
+			}
+		}
+		foreach ( $ids as $id ) {
 			\Automattic\WooCommerce\Admin\API\Reports\Orders\Stats\DataStore::sync_order( $id );
 			\Automattic\WooCommerce\Admin\API\Reports\Products\DataStore::sync_order_products( $id );
 			\Automattic\WooCommerce\Admin\API\Reports\Coupons\DataStore::sync_order_coupons( $id );
