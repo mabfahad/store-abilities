@@ -75,6 +75,8 @@ final class Plugin {
 		Installer::maybe_upgrade();
 		Governance\Guard::init();
 		Governance\AgentRole::init();
+		Governance\Maintenance::init();
+		Governance\Privacy::init();
 		Abilities\Registry::init();
 		Diagnostics\MailFailureRecorder::init();
 
@@ -122,5 +124,6 @@ final class Plugin {
 	 * Deactivation hook.
 	 */
 	public static function deactivate(): void {
+		Governance\Maintenance::unschedule();
 	}
 }

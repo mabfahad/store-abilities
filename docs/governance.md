@@ -133,3 +133,14 @@ The agent connects as its own user, never as an administrator.
   `WP_ENVIRONMENT_TYPE` is `local`.
 - The role is created on activation and recreated on load if something removed it. Uninstall
   removes it.
+
+## Retention and privacy
+
+- **Daily maintenance** (`store_abilities_daily_maintenance`, Action Scheduler group
+  `store-abilities`, 03:15 site time) deletes audit rows older than `retention_days`, in batches
+  of 5,000. Other daily jobs hook into `store_abilities_maintenance`. Deactivation unschedules it.
+- **Personal data export** (Tools > Export Personal Data): the user's audit rows (time, ability,
+  status, redacted input, result, client).
+- **Personal data erasure** (Tools > Erase Personal Data): deletes the user's audit rows and
+  removes their user ID from approvals they requested or decided.
+- A suggested paragraph is added to the privacy policy guide (Settings > Privacy).
