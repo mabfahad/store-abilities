@@ -46,3 +46,22 @@ The suite drops and recreates its tables on every run, so never use a site's own
 | `integration` | Permissions and the kill switch, per-ability switches, rate limits, audit log, redaction of results, agent login block, coupon drafts and the approval queue, order diagnosis and untrusted text, the admin REST API. |
 
 `composer lint` (WordPress Coding Standards) and `composer analyse` (PHPStan level 6) must pass too.
+
+### End-to-end tests
+
+```bash
+npx wp-env start
+npx playwright install chromium
+npm run test:e2e
+```
+
+They log in to wp-env as `admin` / `password`. To run them against another site, set
+`WP_BASE_URL` (a path such as `http://localhost/mysite` works) and `WP_USERNAME` /
+`WP_PASSWORD`. The tests put back what they change: pause is resumed and the edited hourly
+limit is restored.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: PHP syntax on 8.1, WordPress
+Coding Standards, PHPStan, the JS and style linters and the build; then, in wp-env, PHPUnit,
+the eval contract checks on seeded data, and the Playwright suite.

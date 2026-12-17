@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: PHP syntax (8.1)
+        run: find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: WordPress Coding Standards
+        run: composer lint
+
+      - name: PHPStan (level 6)
+        run: composer analyse
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: JavaScript and styles
+        run: |
+          npx wp-scripts lint-js assets/src tests/e2e playwright.config.js
+          npx wp-scripts lint-style 'assets/src/**/*.scss'
+
+      - name: Build
+        run: npm run build
+
+  test:
+    name: PHPUnit and end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-interaction --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci && npm run build
+
+      - name: Start WordPress and WooCommerce
+        run: npx wp-env start
+
+      - name: PHPUnit
+        run: npx wp-env run tests-cli --env-cwd=wp-content/plugins/store-abilities vendor/bin/phpunit
+
+      - name: Evals (contract checks on seeded data)
+        run: |
+          npx wp-env run cli wp store-abilities seed --scenario=evals --reset --yes
+          npx wp-env run cli --env-cwd=wp-content/plugins/store-abilities wp eval-file evals/run.php cases
+          npx wp-env run cli --env-cwd=wp-content/plugins/store-abilities wp eval-file evals/run.php redteam
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright
+          path: artifacts/
+          retention-days: 7

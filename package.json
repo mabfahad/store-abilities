@@ -7,12 +7,15 @@
 	"scripts": {
 		"build": "wp-scripts build assets/src/index.js --output-path=build",
 		"start": "wp-scripts start assets/src/index.js --output-path=build",
-		"lint:js": "wp-scripts lint-js assets/src",
+		"lint:js": "wp-scripts lint-js assets/src tests/e2e playwright.config.js",
 		"lint:css": "wp-scripts lint-style 'assets/src/**/*.scss'",
-		"format": "wp-scripts format assets/src"
+		"format": "wp-scripts format assets/src tests/e2e playwright.config.js",
+		"test:e2e": "playwright test",
+		"env": "wp-env"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.66.0",
+		"@wordpress/env": "^10.39.0",
 		"@wordpress/scripts": "^30.27.0"
 	}
 }

@@ -26,3 +26,6 @@ Thumbs.db
 .wp-env.override.json
 *.log
 /dist/
+
+# Playwright
+/artifacts/
