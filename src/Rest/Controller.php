@@ -447,6 +447,7 @@ final class Controller {
 				'app_passwords_enabled' => function_exists( 'wp_is_application_passwords_available' ) && wp_is_application_passwords_available(),
 				'mcp_adapter'           => self::mcp_adapter_active(),
 				'endpoint'              => rest_url( 'mcp/mcp-adapter-default-server' ),
+				'dedicated_endpoint'    => \StoreAbilities\Mcp\Server::url(),
 				'site_name'             => sanitize_title( get_bloginfo( 'name' ) ) ?: 'my-store',
 				'first_call'            => $last && $last_ts >= $since ? array(
 					'ts'      => $last_ts,
