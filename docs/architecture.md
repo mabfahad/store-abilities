@@ -28,7 +28,7 @@ WooCommerce + WordPress  (CRUD classes, Analytics lookup tables, WC_Logger,
 
 | Path | Responsibility |
 | --- | --- |
-| `store-abilities.php` | Plugin header, autoloader, bootstrap |
+| `store-abilities.php` | Plugin header, PSR-4 autoloader (no runtime dependencies), bootstrap |
 | `src/Plugin.php` | Wires components into WordPress |
 | `src/Abilities/` | One class per ability, all extending `AbstractAbility` |
 | `src/Diagnostics/` | Order timeline builder and the pluggable cause rules |
@@ -37,7 +37,10 @@ WooCommerce + WordPress  (CRUD classes, Analytics lookup tables, WC_Logger,
 | `src/Admin/`, `src/Rest/` | Admin screen and its REST endpoints |
 | `src/Cli/` | `wp store-abilities` commands (seed data for evals) |
 | `assets/src/` | React admin app (`@wordpress/scripts`) |
-| `tests/`, `evals/` | PHPUnit tests and LLM eval sets |
+| `tests/phpunit/` | PHPUnit unit and integration suites |
+| `tests/e2e/` | Playwright tests of the admin screens |
+| `evals/` | Eval suites and their contract runner |
+| `uninstall.php` | Removes what the plugin created |
 
 ## Data model
 
@@ -50,12 +53,17 @@ Settings live in one non-autoloaded option, `store_abilities_settings`.
 
 ## Request lifecycle
 
-1. The MCP Adapter calls `WP_Ability::execute()`.
-2. Our permission wrapper asks the **Gate**: is the ability switched on, is the global kill switch
-   off, is the user allowed, is the rate limit OK? Denials are written to the **audit log**.
-3. The original permission callback runs.
-4. Our execute wrapper either holds the call in the **approval queue** (writes) or runs it,
-   times it, writes the audit log entry and passes the result through the **Redactor**.
+1. The MCP Adapter (or the REST run route) calls `WP_Ability::execute()`.
+2. Our permission wrapper asks the **Gate** whether the user may use store abilities at all
+   (the AI Agent role or `manage_woocommerce`), then runs the ability's own permission check.
+   Denials are written to the **audit log**.
+3. Our execute wrapper checks the kill switch, the per-ability switch and the hourly limit. These
+   run here rather than in the permission wrapper so the agent gets a specific error
+   (`store_abilities_paused`, `…_disabled`, `…_rate_limited`) instead of core's generic
+   permission error.
+4. It then takes a rate-limit token and either holds the call in the **approval queue** (writes
+   without their own approval flow) or runs it, times it, writes the audit log entry and passes
+   the result through the **Redactor**.
 5. Core validates the (redacted) output against the ability's output schema.
 
 See `docs/adr/0001-wrap-callbacks-at-registration.md` for why governance wraps callbacks.

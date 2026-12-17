@@ -18,7 +18,7 @@ The abilities themselves are **not** served here: agents use core's Abilities AP
 | POST | `/approvals/{id}/approve` · `/reject` | `{ note? }`. Approve carries the request out |
 | GET / POST | `/settings` | Redaction, retention, approval expiry, coupon guardrails. `paused` and per-ability values cannot be changed here |
 | POST | `/pause` | `{ paused: bool }`: the global kill switch |
-| GET | `/connect` | Agent user, its application passwords, whether application passwords and the MCP Adapter are available, endpoint URL, first call since `since` (Unix time) |
+| GET | `/connect` | Agent user, its application passwords, whether application passwords and the MCP Adapter are available, the default and dedicated MCP endpoint URLs, first call since `since` (Unix time) |
 | POST | `/connect/password` | `{ client }`: creates the agent user if needed and a new application password. The plain password is in the response once and never stored |
 | DELETE | `/connect/password/{uuid}` | Revokes one of the agent's application passwords |
 | POST | `/connect/test` | Runs `store-health` as the agent user and reports the result |
