@@ -43,6 +43,7 @@ final class Registry {
 		if ( null === self::$abilities ) {
 			$classes = array(
 				StockLow::class,
+				SalesSummary::class,
 			);
 
 			/**

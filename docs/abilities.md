@@ -36,3 +36,26 @@ Output: `summary`, `counts` (`low_stock`, `out_of_stock`, `on_backorder`), `item
                "status": "low_stock", "stock": 5, "threshold": 10, "velocity": 2, "days_left": 2.5 } ],
   "truncated": false }
 ```
+
+## `store-abilities/sales-summary`
+
+"How did we do last week?" Gross and net sales, orders, average order value, refunds, items sold
+and top products, compared with the previous period of the same length (a calendar month for
+`last_month`).
+
+| Input | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `period` | enum | `last_7_days` | `today`, `yesterday`, `last_7_days`, `last_30_days`, `this_week`, `last_week`, `this_month`, `last_month`, `this_year`, `last_year`. Store time zone; weeks start on the site's "Week starts on" day. |
+| `from`, `to` | `YYYY-MM-DD` | | Inclusive custom range (max 2 years). Both required; they override `period`. |
+| `compare` | boolean | `true` | Include `previous` and `deltas`. |
+| `top` | integer 0–20 | 5 | Number of top products by net sales. |
+
+Definitions (same sources as WooCommerce Analytics, so HPOS-safe):
+
+- **Orders**: completed, processing and on-hold orders created in the range.
+- **Gross sales**: order totals including tax and shipping.
+- **Net sales**: order totals without tax and shipping, minus refunds made in the range.
+- **AOV**: net sales ÷ orders.
+- **Deltas**: percentage change per metric; `null` when the previous value was 0.
+
+Results are cached for 5 minutes.
