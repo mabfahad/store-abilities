@@ -14,3 +14,14 @@ Store diagnostics, insights and AI-agent guardrails for WooCommerce, exposed thr
 ## License
 
 GPL-2.0-or-later
+
+## Development
+
+```bash
+composer install        # optional: Composer autoloader (a fallback autoloader is built in)
+npm install
+npm run build           # builds the admin app into build/
+npm run start           # rebuilds on change
+```
+
+The admin screen lives at **WooCommerce > AI Abilities**.

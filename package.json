@@ -1,0 +1,17 @@
+{
+	"name": "store-abilities",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Admin screens for Store Abilities for WooCommerce.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build assets/src/index.js --output-path=build",
+		"start": "wp-scripts start assets/src/index.js --output-path=build",
+		"lint:js": "wp-scripts lint-js assets/src",
+		"lint:css": "wp-scripts lint-style 'assets/src/**/*.scss'",
+		"format": "wp-scripts format assets/src"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.27.0"
+	}
+}

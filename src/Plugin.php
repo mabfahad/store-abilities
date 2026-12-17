@@ -81,6 +81,9 @@ final class Plugin {
 		Abilities\Registry::init();
 		Abilities\CouponCreate::init();
 		Rest\Controller::init();
+		if ( is_admin() ) {
+			Admin\Page::init();
+		}
 		Diagnostics\MailFailureRecorder::init();
 
 		/**
