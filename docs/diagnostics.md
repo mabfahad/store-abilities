@@ -45,6 +45,7 @@ explanation, evidence refs, suggested actions) or `null`.
 | `checkout_fatal_error` | high if unpaid | The `fatal-errors` log has entries within 10 minutes of the order being created; the plugin or theme folders in the trace are named as suspects |
 | `background_job_failed` | medium / low | Action Scheduler actions whose arguments reference the order failed (medium) or are more than an hour overdue (low) |
 | `status_mismatch` | medium | The last "status changed to X" note does not match the current status: the status was changed outside WooCommerce's normal flow (import tool, direct database edit) |
+| `email_failed` | high / medium | A failed email whose subject mentions the order number was recorded (high), or a note reports an email error (medium) |
 | `awaiting_payment` | low | Pending or failed with no other evidence. Dropped when anything more specific is found |
 
 Causes are sorted by confidence. Suggested actions from all causes are merged, without duplicates,
@@ -67,3 +68,16 @@ rule) goes into the timeline and the raw text into `untrusted.evidence`.
 
 `payment_not_confirmed` / `webhook_blocked` do not fire when the status history shows the order
 reached Processing or Completed at some point: WooCommerce did confirm the payment then.
+
+## Email failures
+
+WordPress keeps no record of failed emails. `MailFailureRecorder` listens to `wp_mail_failed`
+and writes one WooCommerce log entry per failure, source `store-abilities-mail`:
+
+```
+Email failed: Could not instantiate mail function. | Subject: [Shop]: Your order #1234 has been received! | To: a***@g***.com
+```
+
+Recipients and any email addresses in the subject or error are masked before they are written.
+The `email_failed` rule matches entries whose subject mentions the order number. Only failures
+that happen after the plugin is activated are recorded.

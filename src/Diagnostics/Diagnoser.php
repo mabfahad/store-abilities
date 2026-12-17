@@ -34,6 +34,7 @@ final class Diagnoser {
 			Rules\CheckoutFatalError::class,
 			Rules\FailedBackgroundJobs::class,
 			Rules\StatusMismatch::class,
+			Rules\EmailDeliveryFailed::class,
 			Rules\AwaitingPayment::class,
 		);
 	}

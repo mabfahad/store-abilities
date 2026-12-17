@@ -73,6 +73,7 @@ final class Plugin {
 		}
 
 		Abilities\Registry::init();
+		Diagnostics\MailFailureRecorder::init();
 
 		/**
 		 * Fires when Store Abilities has loaded and its requirements are met.
