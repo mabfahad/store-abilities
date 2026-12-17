@@ -1,0 +1,23 @@
+{
+	"name": "mabfahad/store-abilities",
+	"description": "Store diagnostics, insights and AI-agent guardrails for WooCommerce, exposed through the WordPress Abilities API and MCP.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"authors": [
+		{ "name": "Md Abdullah Al Fahad" }
+	],
+	"require": {
+		"php": ">=8.1"
+	},
+	"autoload": {
+		"psr-4": {
+			"StoreAbilities\\": "src/"
+		}
+	},
+	"config": {
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}
